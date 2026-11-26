@@ -132,6 +132,18 @@ const (
 	DeliverInvitationRequestBodyChannelLink  DeliverInvitationRequestBodyChannel = "link"
 )
 
+// Defines values for EmailSendingPausedReason.
+const (
+	EmailSendingPausedReasonBounceRate    EmailSendingPausedReason = "bounce_rate"
+	EmailSendingPausedReasonComplaintRate EmailSendingPausedReason = "complaint_rate"
+)
+
+// Defines values for EmailSendingStatus.
+const (
+	EmailSendingStatusActive EmailSendingStatus = "active"
+	EmailSendingStatusPaused EmailSendingStatus = "paused"
+)
+
 // Defines values for EmailSuppressionReason.
 const (
 	EmailSuppressionReasonComplaint    EmailSuppressionReason = "complaint"
@@ -9204,6 +9216,48 @@ type EmailDomainLinks struct {
 	ZoneFile string `json:"zone_file"`
 }
 
+// EmailSending defines model for EmailSending.
+type EmailSending struct {
+	// BouncePauseRate The share of the window's emails that may bounce for good before bulk sending pauses, from 0 to 1. Zero means bounces never pause it.
+	BouncePauseRate float64 `json:"bounce_pause_rate"`
+
+	// Complained How many emails sent in the window were reported as spam.
+	Complained int64 `json:"complained"`
+
+	// ComplaintPauseRate The share of the window's emails that may be reported as spam before bulk sending pauses, from 0 to 1. Zero means complaints never pause it.
+	ComplaintPauseRate float64 `json:"complaint_pause_rate"`
+
+	// HardBounced How many emails sent in the window bounced for good, such as to an address that does not exist.
+	HardBounced int64 `json:"hard_bounced"`
+
+	// MinimumSent How many emails the window must hold before the workspace is judged.
+	MinimumSent int64 `json:"minimum_sent"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// PausedAt When bulk sending was paused, as a UTC time. Null while it is active.
+	PausedAt *time.Time `json:"paused_at"`
+
+	// PausedReason Why bulk sending paused: bounce_rate or complaint_rate. Null while it is active.
+	PausedReason *EmailSendingPausedReason `json:"paused_reason"`
+
+	// Sent How many customer emails the workspace sent in the window.
+	Sent int64 `json:"sent"`
+
+	// Status Whether the workspace may send bulk email: active, or paused, when broadcasts, series and rating emails wait while replies still send.
+	Status EmailSendingStatus `json:"status"`
+
+	// WindowDays How many days of sending the counts cover.
+	WindowDays int64 `json:"window_days"`
+}
+
+// EmailSendingPausedReason Why bulk sending paused: bounce_rate or complaint_rate. Null while it is active.
+type EmailSendingPausedReason string
+
+// EmailSendingStatus Whether the workspace may send bulk email: active, or paused, when broadcasts, series and rating emails wait while replies still send.
+type EmailSendingStatus string
+
 // EmailSignature defines model for EmailSignature.
 type EmailSignature struct {
 	// Body The signature's text, in short Markdown with links and emphasis only, up to 2000 characters.
@@ -14769,6 +14823,11 @@ type ResourceEmailChange struct {
 // ResourceEmailDomain defines model for ResourceEmailDomain.
 type ResourceEmailDomain struct {
 	Data EmailDomain `json:"data"`
+}
+
+// ResourceEmailSending defines model for ResourceEmailSending.
+type ResourceEmailSending struct {
+	Data EmailSending `json:"data"`
 }
 
 // ResourceEmailSignature defines model for ResourceEmailSignature.
@@ -26349,6 +26408,12 @@ type ClientInterface interface {
 	// EmailDomainsDnsSetupsStore request
 	EmailDomainsDnsSetupsStore(ctx context.Context, domain string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// EmailSendingShow request
+	EmailSendingShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// EmailSendingResumptionsStore request
+	EmailSendingResumptionsStore(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// EmailSignaturesIndex request
 	EmailSignaturesIndex(ctx context.Context, params *EmailSignaturesIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -32253,6 +32318,30 @@ func (c *Client) EmailDomainsDkimRotationsStore(ctx context.Context, domain stri
 
 func (c *Client) EmailDomainsDnsSetupsStore(ctx context.Context, domain string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewEmailDomainsDnsSetupsStoreRequest(c.Server, domain)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) EmailSendingShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEmailSendingShowRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) EmailSendingResumptionsStore(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEmailSendingResumptionsStoreRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -51587,6 +51676,60 @@ func NewEmailDomainsDnsSetupsStoreRequest(server string, domain string) (*http.R
 	}
 
 	operationPath := fmt.Sprintf("/email-domains/%s/dns-setups", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewEmailSendingShowRequest generates requests for EmailSendingShow
+func NewEmailSendingShowRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/email-sending")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewEmailSendingResumptionsStoreRequest generates requests for EmailSendingResumptionsStore
+func NewEmailSendingResumptionsStoreRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/email-sending/resumptions")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -72024,6 +72167,12 @@ type ClientWithResponsesInterface interface {
 	// EmailDomainsDnsSetupsStoreWithResponse request
 	EmailDomainsDnsSetupsStoreWithResponse(ctx context.Context, domain string, reqEditors ...RequestEditorFn) (*EmailDomainsDnsSetupsStoreResponse, error)
 
+	// EmailSendingShowWithResponse request
+	EmailSendingShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*EmailSendingShowResponse, error)
+
+	// EmailSendingResumptionsStoreWithResponse request
+	EmailSendingResumptionsStoreWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*EmailSendingResumptionsStoreResponse, error)
+
 	// EmailSignaturesIndexWithResponse request
 	EmailSignaturesIndexWithResponse(ctx context.Context, params *EmailSignaturesIndexParams, reqEditors ...RequestEditorFn) (*EmailSignaturesIndexResponse, error)
 
@@ -79507,6 +79656,52 @@ func (r EmailDomainsDnsSetupsStoreResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r EmailDomainsDnsSetupsStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type EmailSendingShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceEmailSending
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r EmailSendingShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r EmailSendingShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type EmailSendingResumptionsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ResourceEmailSending
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r EmailSendingResumptionsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r EmailSendingResumptionsStoreResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -92356,6 +92551,24 @@ func (c *ClientWithResponses) EmailDomainsDnsSetupsStoreWithResponse(ctx context
 		return nil, err
 	}
 	return ParseEmailDomainsDnsSetupsStoreResponse(rsp)
+}
+
+// EmailSendingShowWithResponse request returning *EmailSendingShowResponse
+func (c *ClientWithResponses) EmailSendingShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*EmailSendingShowResponse, error) {
+	rsp, err := c.EmailSendingShow(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEmailSendingShowResponse(rsp)
+}
+
+// EmailSendingResumptionsStoreWithResponse request returning *EmailSendingResumptionsStoreResponse
+func (c *ClientWithResponses) EmailSendingResumptionsStoreWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*EmailSendingResumptionsStoreResponse, error) {
+	rsp, err := c.EmailSendingResumptionsStore(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseEmailSendingResumptionsStoreResponse(rsp)
 }
 
 // EmailSignaturesIndexWithResponse request returning *EmailSignaturesIndexResponse
@@ -105771,6 +105984,72 @@ func ParseEmailDomainsDnsSetupsStoreResponse(rsp *http.Response) (*EmailDomainsD
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
 		var dest ResourceDNSSetupOffer
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseEmailSendingShowResponse parses an HTTP response from a EmailSendingShowWithResponse call
+func ParseEmailSendingShowResponse(rsp *http.Response) (*EmailSendingShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &EmailSendingShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceEmailSending
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseEmailSendingResumptionsStoreResponse parses an HTTP response from a EmailSendingResumptionsStoreWithResponse call
+func ParseEmailSendingResumptionsStoreResponse(rsp *http.Response) (*EmailSendingResumptionsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &EmailSendingResumptionsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceEmailSending
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
