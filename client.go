@@ -34,7 +34,7 @@ import (
 )
 
 // Version is this SDK's version, sent in the User-Agent.
-const Version = "0.3.0"
+const Version = "0.4.0"
 
 // DefaultBaseURL is dimmi cloud. Self-hosted installs pass their own address.
 const DefaultBaseURL = "https://trydimmi.com"

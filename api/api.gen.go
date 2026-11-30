@@ -81,6 +81,12 @@ const (
 	ArticleBodyVisibilityPublic    ArticleBodyVisibility = "public"
 )
 
+// Defines values for BillingUpdateBodyCurrency.
+const (
+	BillingUpdateBodyCurrencyNGN BillingUpdateBodyCurrency = "NGN"
+	BillingUpdateBodyCurrencyUSD BillingUpdateBodyCurrency = "USD"
+)
+
 // Defines values for BroadcastBodyHolds.
 const (
 	BroadcastBodyHoldsCustomerWaiting BroadcastBodyHolds = "customer_waiting"
@@ -3873,6 +3879,248 @@ type Background struct {
 
 	// Type What fills the messenger's home hero and header: solid, gradient or image.
 	Type string `json:"type"`
+}
+
+// BillingAccount defines model for BillingAccount.
+type BillingAccount struct {
+	// Address The postal address invoices print, as lines of text. Empty prints none.
+	Address string `json:"address"`
+
+	// BillingEmail Where receipts and invoices go. Null sends them to the teammate who saved the card.
+	BillingEmail *string `json:"billing_email"`
+
+	// CardRequiredAt When the workspace passed its free allowance without a saved card, as a UTC time. Null when no card is needed.
+	CardRequiredAt *time.Time `json:"card_required_at"`
+
+	// Cards The saved cards, the default first.
+	Cards *[]BillingCard `json:"cards"`
+
+	// Country The country invoices print, as a two-letter ISO code such as NG. Empty prints none.
+	Country string `json:"country"`
+
+	// Currency The currency the workspace is billed in: USD or NGN.
+	Currency string `json:"currency"`
+
+	// Gateway The payment gateway that keeps the cards and charges them, such as paystack.
+	Gateway string `json:"gateway"`
+
+	// LegalName The company name invoices print. Empty prints the workspace's name.
+	LegalName string `json:"legal_name"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// PriceBook The price book the workspace is billed on, such as 2026-12. It stays the same when prices change.
+	PriceBook string `json:"price_book"`
+
+	// Status Where billing stands: free, card_on_file, past_due or suspended.
+	Status string `json:"status"`
+
+	// TaxId The tax ID invoices print, such as a TIN or VAT number. Empty prints none.
+	TaxId string `json:"tax_id"`
+}
+
+// BillingCard defines model for BillingCard.
+type BillingCard struct {
+	// Bank The bank that issued the card, when the gateway knows it.
+	Bank string `json:"bank"`
+
+	// Brand The card's brand, such as visa or mastercard.
+	Brand string `json:"brand"`
+
+	// CreatedAt When it was created, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	CreatedAt time.Time `json:"created_at"`
+
+	// Currency The currency the card was saved in: USD or NGN.
+	Currency string `json:"currency"`
+
+	// ExpMonth The month the card expires, from 01 to 12.
+	ExpMonth string `json:"exp_month"`
+
+	// ExpYear The year the card expires.
+	ExpYear string `json:"exp_year"`
+
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// IsDefault Whether invoices are charged to this card first.
+	IsDefault bool `json:"is_default"`
+
+	// Last4 The card number's last four digits.
+	Last4 string `json:"last4"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+}
+
+// BillingCardCheckConfirmationBody defines model for BillingCardCheckConfirmationBody.
+type BillingCardCheckConfirmationBody struct {
+	// Reference Reference: text of at most 100 characters.
+	Reference string `json:"reference"`
+}
+
+// BillingCardUpdateBody defines model for BillingCardUpdateBody.
+type BillingCardUpdateBody struct {
+	// IsDefault Is default: true or false.
+	IsDefault bool `json:"is_default"`
+}
+
+// BillingCheckout defines model for BillingCheckout.
+type BillingCheckout struct {
+	// ClientToken The token the gateway's own script opens the checkout with over the page, such as a Paystack access code.
+	ClientToken string `json:"client_token"`
+
+	// Gateway The payment gateway the checkout is at, such as paystack.
+	Gateway string `json:"gateway"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Url The hosted checkout page to send the teammate to.
+	Url string `json:"url"`
+}
+
+// BillingInvoice defines model for BillingInvoice.
+type BillingInvoice struct {
+	// CheckoutUrl Where to finish paying when the card needed the customer, such as for a one-time code. Null otherwise.
+	CheckoutUrl *string `json:"checkout_url"`
+
+	// CreatedAt When it was created, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	CreatedAt time.Time `json:"created_at"`
+
+	// Currency The currency the invoice is in: USD or NGN.
+	Currency string `json:"currency"`
+
+	// DisputeStatus Where a dispute on the invoice's payment stands: none, open, won (the payment stands) or lost (it was returned).
+	DisputeStatus string `json:"dispute_status"`
+
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Lines The invoice's lines, when one invoice is read.
+	Lines *[]BillingLine `json:"lines"`
+
+	// NextAttemptAt When a past-due invoice is charged again, as a UTC time. Null when no retry is scheduled.
+	NextAttemptAt *time.Time `json:"next_attempt_at"`
+
+	// Number The invoice number, such as DIM-000042.
+	Number string `json:"number"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// PaidAt When the invoice was paid, as a UTC time. Null until then.
+	PaidAt *time.Time `json:"paid_at"`
+
+	// PeriodEnd When the month the invoice covers ended.
+	PeriodEnd time.Time `json:"period_end"`
+
+	// PeriodStart When the month the invoice covers began.
+	PeriodStart time.Time `json:"period_start"`
+
+	// RefundedAt When the latest refund on the invoice finished, as a UTC time. Null when none did.
+	RefundedAt *time.Time `json:"refunded_at"`
+
+	// RefundedMinor How much of the invoice was refunded, in the currency's minor unit. 0 when nothing was.
+	RefundedMinor int64 `json:"refunded_minor"`
+
+	// Status Where the invoice stands: open, paid, carried (under the minimum and rolled into the next invoice), or past_due once every card failed.
+	Status string `json:"status"`
+
+	// TotalMinor What the invoice comes to, in the currency's minor unit.
+	TotalMinor int64 `json:"total_minor"`
+}
+
+// BillingLine defines model for BillingLine.
+type BillingLine struct {
+	// AmountMinor The line's amount in the currency's minor unit, cents or kobo. A free allowance is negative.
+	AmountMinor int64 `json:"amount_minor"`
+
+	// Description What the line is for, such as AI conversations, 101–500.
+	Description string `json:"description"`
+
+	// Kind What the line counts: conversations_ai, conversations_human, free_conversations, credits, free_credits, email or carried.
+	Kind string `json:"kind"`
+
+	// Quantity How many units the line prices.
+	Quantity int64 `json:"quantity"`
+
+	// Rate The price of one unit, written for a reader, such as $0.15 or ₦100.
+	Rate string `json:"rate"`
+}
+
+// BillingUpdateBody defines model for BillingUpdateBody.
+type BillingUpdateBody struct {
+	// Address Address: text of at most 500 characters.
+	Address *string `json:"address,omitempty"`
+
+	// BillingEmail Billing email: text of at most 320 characters.
+	BillingEmail *string `json:"billing_email,omitempty"`
+
+	// Country Country: text of at most 2 characters.
+	Country *string `json:"country,omitempty"`
+
+	// Currency A three-letter currency code, such as USD.
+	Currency *BillingUpdateBodyCurrency `json:"currency,omitempty"`
+
+	// LegalName Legal name: text of at most 200 characters.
+	LegalName *string `json:"legal_name,omitempty"`
+
+	// TaxId Tax id: the id of the tax, as the tool that lists them shows it.
+	TaxId *string `json:"tax_id,omitempty"`
+}
+
+// BillingUpdateBodyCurrency A three-letter currency code, such as USD.
+type BillingUpdateBodyCurrency string
+
+// BillingUsage defines model for BillingUsage.
+type BillingUsage struct {
+	Counts BillingUsageCounts `json:"counts"`
+
+	// Currency The currency the bill is in: USD or NGN.
+	Currency string `json:"currency"`
+
+	// FreeConversations How many conversations the workspace's price book gives free each month.
+	FreeConversations int64 `json:"free_conversations"`
+
+	// Lines The bill so far, line by line.
+	Lines *[]BillingLine `json:"lines"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// PeriodEnd When the month ends, as a UTC time.
+	PeriodEnd time.Time `json:"period_end"`
+
+	// PeriodStart When the month began, as a UTC time.
+	PeriodStart time.Time `json:"period_start"`
+
+	// PriceBook The price book the bill is rated on.
+	PriceBook string `json:"price_book"`
+
+	// TotalMinor What the month comes to so far, in the currency's minor unit.
+	TotalMinor int64 `json:"total_minor"`
+}
+
+// BillingUsageCounts defines model for BillingUsageCounts.
+type BillingUsageCounts struct {
+	// AiConversations Conversations the AI agent replied in on dimmi's models.
+	AiConversations int64 `json:"ai_conversations"`
+
+	// AiOnOwnKey Conversations the AI agent replied in on the workspace's own model key.
+	AiOnOwnKey int64 `json:"ai_on_own_key"`
+
+	// CreditRuns Operator, routine and simulation runs on dimmi's models.
+	CreditRuns int64 `json:"credit_runs"`
+
+	// Emails Broadcast and series emails sent.
+	Emails int64 `json:"emails"`
+
+	// ExtraAiUnits Further units from long AI threads: one for every 10 AI replies.
+	ExtraAiUnits int64 `json:"extra_ai_units"`
+
+	// HumanConversations Conversations only the team replied in.
+	HumanConversations int64 `json:"human_conversations"`
 }
 
 // Branding defines model for Branding.
@@ -15608,6 +15856,26 @@ type ResourceAuthFactor struct {
 	Data AuthFactor `json:"data"`
 }
 
+// ResourceBillingAccount defines model for ResourceBillingAccount.
+type ResourceBillingAccount struct {
+	Data BillingAccount `json:"data"`
+}
+
+// ResourceBillingCheckout defines model for ResourceBillingCheckout.
+type ResourceBillingCheckout struct {
+	Data BillingCheckout `json:"data"`
+}
+
+// ResourceBillingInvoice defines model for ResourceBillingInvoice.
+type ResourceBillingInvoice struct {
+	Data BillingInvoice `json:"data"`
+}
+
+// ResourceBillingUsage defines model for ResourceBillingUsage.
+type ResourceBillingUsage struct {
+	Data BillingUsage `json:"data"`
+}
+
 // ResourceBroadcast defines model for ResourceBroadcast.
 type ResourceBroadcast struct {
 	Data Broadcast `json:"data"`
@@ -15966,6 +16234,12 @@ type ResourceKnowledgeUpload struct {
 // ResourceKnowledgeUsage defines model for ResourceKnowledgeUsage.
 type ResourceKnowledgeUsage struct {
 	Data KnowledgeUsage `json:"data"`
+}
+
+// ResourceListBillingInvoice defines model for ResourceListBillingInvoice.
+type ResourceListBillingInvoice struct {
+	// Data The items, as a list; empty when there are none.
+	Data *[]BillingInvoice `json:"data"`
 }
 
 // ResourceListFeedbackBoard defines model for ResourceListFeedbackBoard.
@@ -25889,6 +26163,15 @@ type AudiencesUpdateJSONRequestBody = AudienceBody
 // AudiencesFreezesStoreJSONRequestBody defines body for AudiencesFreezesStore for application/json ContentType.
 type AudiencesFreezesStoreJSONRequestBody = FreezeAudienceRequestBody
 
+// BillingUpdateJSONRequestBody defines body for BillingUpdate for application/json ContentType.
+type BillingUpdateJSONRequestBody = BillingUpdateBody
+
+// BillingCardCheckConfirmationsStoreJSONRequestBody defines body for BillingCardCheckConfirmationsStore for application/json ContentType.
+type BillingCardCheckConfirmationsStoreJSONRequestBody = BillingCardCheckConfirmationBody
+
+// BillingCardsUpdateJSONRequestBody defines body for BillingCardsUpdate for application/json ContentType.
+type BillingCardsUpdateJSONRequestBody = BillingCardUpdateBody
+
 // BroadcastPreferencesUpdateJSONRequestBody defines body for BroadcastPreferencesUpdate for application/json ContentType.
 type BroadcastPreferencesUpdateJSONRequestBody = SaveBroadcastPreferencesRequestBody
 
@@ -27050,6 +27333,45 @@ type ClientInterface interface {
 
 	// AuthConfigShow request
 	AuthConfigShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingShow request
+	BillingShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingUpdateWithBody request with any body
+	BillingUpdateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	BillingUpdate(ctx context.Context, body BillingUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingCardCheckConfirmationsStoreWithBody request with any body
+	BillingCardCheckConfirmationsStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	BillingCardCheckConfirmationsStore(ctx context.Context, body BillingCardCheckConfirmationsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingCardChecksStore request
+	BillingCardChecksStore(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingCardsDestroy request
+	BillingCardsDestroy(ctx context.Context, card string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingCardsUpdateWithBody request with any body
+	BillingCardsUpdateWithBody(ctx context.Context, card string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	BillingCardsUpdate(ctx context.Context, card string, body BillingCardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingInvoicesIndex request
+	BillingInvoicesIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingInvoicesShow request
+	BillingInvoicesShow(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingInvoicesPaymentsStore request
+	BillingInvoicesPaymentsStore(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingInvoicesPdfShow request
+	BillingInvoicesPdfShow(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// BillingUsageShow request
+	BillingUsageShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BroadcastPreferencesShow request
 	BroadcastPreferencesShow(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -30914,6 +31236,174 @@ func (c *Client) AuditLogsShow(ctx context.Context, auditLog string, reqEditors 
 
 func (c *Client) AuthConfigShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAuthConfigShowRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingShowRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingUpdateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingUpdateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingUpdate(ctx context.Context, body BillingUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingUpdateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingCardCheckConfirmationsStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingCardCheckConfirmationsStoreRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingCardCheckConfirmationsStore(ctx context.Context, body BillingCardCheckConfirmationsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingCardCheckConfirmationsStoreRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingCardChecksStore(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingCardChecksStoreRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingCardsDestroy(ctx context.Context, card string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingCardsDestroyRequest(c.Server, card)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingCardsUpdateWithBody(ctx context.Context, card string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingCardsUpdateRequestWithBody(c.Server, card, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingCardsUpdate(ctx context.Context, card string, body BillingCardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingCardsUpdateRequest(c.Server, card, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingInvoicesIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingInvoicesIndexRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingInvoicesShow(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingInvoicesShowRequest(c.Server, invoice)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingInvoicesPaymentsStore(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingInvoicesPaymentsStoreRequest(c.Server, invoice)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingInvoicesPdfShow(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingInvoicesPdfShowRequest(c.Server, invoice)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) BillingUsageShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBillingUsageShowRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -45297,6 +45787,377 @@ func NewAuthConfigShowRequest(server string) (*http.Request, error) {
 	}
 
 	operationPath := fmt.Sprintf("/auth/config")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBillingShowRequest generates requests for BillingShow
+func NewBillingShowRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBillingUpdateRequest calls the generic BillingUpdate builder with application/json body
+func NewBillingUpdateRequest(server string, body BillingUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewBillingUpdateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewBillingUpdateRequestWithBody generates requests for BillingUpdate with any type of body
+func NewBillingUpdateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewBillingCardCheckConfirmationsStoreRequest calls the generic BillingCardCheckConfirmationsStore builder with application/json body
+func NewBillingCardCheckConfirmationsStoreRequest(server string, body BillingCardCheckConfirmationsStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewBillingCardCheckConfirmationsStoreRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewBillingCardCheckConfirmationsStoreRequestWithBody generates requests for BillingCardCheckConfirmationsStore with any type of body
+func NewBillingCardCheckConfirmationsStoreRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing/card-check-confirmations")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewBillingCardChecksStoreRequest generates requests for BillingCardChecksStore
+func NewBillingCardChecksStoreRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing/card-checks")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBillingCardsDestroyRequest generates requests for BillingCardsDestroy
+func NewBillingCardsDestroyRequest(server string, card string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "card", runtime.ParamLocationPath, card)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing/cards/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBillingCardsUpdateRequest calls the generic BillingCardsUpdate builder with application/json body
+func NewBillingCardsUpdateRequest(server string, card string, body BillingCardsUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewBillingCardsUpdateRequestWithBody(server, card, "application/json", bodyReader)
+}
+
+// NewBillingCardsUpdateRequestWithBody generates requests for BillingCardsUpdate with any type of body
+func NewBillingCardsUpdateRequestWithBody(server string, card string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "card", runtime.ParamLocationPath, card)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing/cards/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewBillingInvoicesIndexRequest generates requests for BillingInvoicesIndex
+func NewBillingInvoicesIndexRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing/invoices")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBillingInvoicesShowRequest generates requests for BillingInvoicesShow
+func NewBillingInvoicesShowRequest(server string, invoice string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "invoice", runtime.ParamLocationPath, invoice)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing/invoices/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBillingInvoicesPaymentsStoreRequest generates requests for BillingInvoicesPaymentsStore
+func NewBillingInvoicesPaymentsStoreRequest(server string, invoice string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "invoice", runtime.ParamLocationPath, invoice)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing/invoices/%s/payments", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBillingInvoicesPdfShowRequest generates requests for BillingInvoicesPdfShow
+func NewBillingInvoicesPdfShowRequest(server string, invoice string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "invoice", runtime.ParamLocationPath, invoice)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing/invoices/%s/pdf", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewBillingUsageShowRequest generates requests for BillingUsageShow
+func NewBillingUsageShowRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/billing/usage")
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -75213,6 +76074,45 @@ type ClientWithResponsesInterface interface {
 	// AuthConfigShowWithResponse request
 	AuthConfigShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*AuthConfigShowResponse, error)
 
+	// BillingShowWithResponse request
+	BillingShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*BillingShowResponse, error)
+
+	// BillingUpdateWithBodyWithResponse request with any body
+	BillingUpdateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BillingUpdateResponse, error)
+
+	BillingUpdateWithResponse(ctx context.Context, body BillingUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BillingUpdateResponse, error)
+
+	// BillingCardCheckConfirmationsStoreWithBodyWithResponse request with any body
+	BillingCardCheckConfirmationsStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BillingCardCheckConfirmationsStoreResponse, error)
+
+	BillingCardCheckConfirmationsStoreWithResponse(ctx context.Context, body BillingCardCheckConfirmationsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*BillingCardCheckConfirmationsStoreResponse, error)
+
+	// BillingCardChecksStoreWithResponse request
+	BillingCardChecksStoreWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*BillingCardChecksStoreResponse, error)
+
+	// BillingCardsDestroyWithResponse request
+	BillingCardsDestroyWithResponse(ctx context.Context, card string, reqEditors ...RequestEditorFn) (*BillingCardsDestroyResponse, error)
+
+	// BillingCardsUpdateWithBodyWithResponse request with any body
+	BillingCardsUpdateWithBodyWithResponse(ctx context.Context, card string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BillingCardsUpdateResponse, error)
+
+	BillingCardsUpdateWithResponse(ctx context.Context, card string, body BillingCardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BillingCardsUpdateResponse, error)
+
+	// BillingInvoicesIndexWithResponse request
+	BillingInvoicesIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*BillingInvoicesIndexResponse, error)
+
+	// BillingInvoicesShowWithResponse request
+	BillingInvoicesShowWithResponse(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*BillingInvoicesShowResponse, error)
+
+	// BillingInvoicesPaymentsStoreWithResponse request
+	BillingInvoicesPaymentsStoreWithResponse(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*BillingInvoicesPaymentsStoreResponse, error)
+
+	// BillingInvoicesPdfShowWithResponse request
+	BillingInvoicesPdfShowWithResponse(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*BillingInvoicesPdfShowResponse, error)
+
+	// BillingUsageShowWithResponse request
+	BillingUsageShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*BillingUsageShowResponse, error)
+
 	// BroadcastPreferencesShowWithResponse request
 	BroadcastPreferencesShowWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*BroadcastPreferencesShowResponse, error)
 
@@ -79596,6 +80496,259 @@ func (r AuthConfigShowResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AuthConfigShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceBillingAccount
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceBillingAccount
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingCardCheckConfirmationsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceBillingAccount
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingCardCheckConfirmationsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingCardCheckConfirmationsStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingCardChecksStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ResourceBillingCheckout
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingCardChecksStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingCardChecksStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingCardsDestroyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceBillingAccount
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingCardsDestroyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingCardsDestroyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingCardsUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceBillingAccount
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingCardsUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingCardsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingInvoicesIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceListBillingInvoice
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingInvoicesIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingInvoicesIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingInvoicesShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceBillingInvoice
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingInvoicesShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingInvoicesShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingInvoicesPaymentsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceBillingInvoice
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingInvoicesPaymentsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingInvoicesPaymentsStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingInvoicesPdfShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *string
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingInvoicesPdfShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingInvoicesPdfShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type BillingUsageShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceBillingUsage
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r BillingUsageShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r BillingUsageShowResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -95220,6 +96373,129 @@ func (c *ClientWithResponses) AuthConfigShowWithResponse(ctx context.Context, re
 	return ParseAuthConfigShowResponse(rsp)
 }
 
+// BillingShowWithResponse request returning *BillingShowResponse
+func (c *ClientWithResponses) BillingShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*BillingShowResponse, error) {
+	rsp, err := c.BillingShow(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingShowResponse(rsp)
+}
+
+// BillingUpdateWithBodyWithResponse request with arbitrary body returning *BillingUpdateResponse
+func (c *ClientWithResponses) BillingUpdateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BillingUpdateResponse, error) {
+	rsp, err := c.BillingUpdateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) BillingUpdateWithResponse(ctx context.Context, body BillingUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BillingUpdateResponse, error) {
+	rsp, err := c.BillingUpdate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingUpdateResponse(rsp)
+}
+
+// BillingCardCheckConfirmationsStoreWithBodyWithResponse request with arbitrary body returning *BillingCardCheckConfirmationsStoreResponse
+func (c *ClientWithResponses) BillingCardCheckConfirmationsStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BillingCardCheckConfirmationsStoreResponse, error) {
+	rsp, err := c.BillingCardCheckConfirmationsStoreWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingCardCheckConfirmationsStoreResponse(rsp)
+}
+
+func (c *ClientWithResponses) BillingCardCheckConfirmationsStoreWithResponse(ctx context.Context, body BillingCardCheckConfirmationsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*BillingCardCheckConfirmationsStoreResponse, error) {
+	rsp, err := c.BillingCardCheckConfirmationsStore(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingCardCheckConfirmationsStoreResponse(rsp)
+}
+
+// BillingCardChecksStoreWithResponse request returning *BillingCardChecksStoreResponse
+func (c *ClientWithResponses) BillingCardChecksStoreWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*BillingCardChecksStoreResponse, error) {
+	rsp, err := c.BillingCardChecksStore(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingCardChecksStoreResponse(rsp)
+}
+
+// BillingCardsDestroyWithResponse request returning *BillingCardsDestroyResponse
+func (c *ClientWithResponses) BillingCardsDestroyWithResponse(ctx context.Context, card string, reqEditors ...RequestEditorFn) (*BillingCardsDestroyResponse, error) {
+	rsp, err := c.BillingCardsDestroy(ctx, card, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingCardsDestroyResponse(rsp)
+}
+
+// BillingCardsUpdateWithBodyWithResponse request with arbitrary body returning *BillingCardsUpdateResponse
+func (c *ClientWithResponses) BillingCardsUpdateWithBodyWithResponse(ctx context.Context, card string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BillingCardsUpdateResponse, error) {
+	rsp, err := c.BillingCardsUpdateWithBody(ctx, card, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingCardsUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) BillingCardsUpdateWithResponse(ctx context.Context, card string, body BillingCardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BillingCardsUpdateResponse, error) {
+	rsp, err := c.BillingCardsUpdate(ctx, card, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingCardsUpdateResponse(rsp)
+}
+
+// BillingInvoicesIndexWithResponse request returning *BillingInvoicesIndexResponse
+func (c *ClientWithResponses) BillingInvoicesIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*BillingInvoicesIndexResponse, error) {
+	rsp, err := c.BillingInvoicesIndex(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingInvoicesIndexResponse(rsp)
+}
+
+// BillingInvoicesShowWithResponse request returning *BillingInvoicesShowResponse
+func (c *ClientWithResponses) BillingInvoicesShowWithResponse(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*BillingInvoicesShowResponse, error) {
+	rsp, err := c.BillingInvoicesShow(ctx, invoice, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingInvoicesShowResponse(rsp)
+}
+
+// BillingInvoicesPaymentsStoreWithResponse request returning *BillingInvoicesPaymentsStoreResponse
+func (c *ClientWithResponses) BillingInvoicesPaymentsStoreWithResponse(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*BillingInvoicesPaymentsStoreResponse, error) {
+	rsp, err := c.BillingInvoicesPaymentsStore(ctx, invoice, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingInvoicesPaymentsStoreResponse(rsp)
+}
+
+// BillingInvoicesPdfShowWithResponse request returning *BillingInvoicesPdfShowResponse
+func (c *ClientWithResponses) BillingInvoicesPdfShowWithResponse(ctx context.Context, invoice string, reqEditors ...RequestEditorFn) (*BillingInvoicesPdfShowResponse, error) {
+	rsp, err := c.BillingInvoicesPdfShow(ctx, invoice, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingInvoicesPdfShowResponse(rsp)
+}
+
+// BillingUsageShowWithResponse request returning *BillingUsageShowResponse
+func (c *ClientWithResponses) BillingUsageShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*BillingUsageShowResponse, error) {
+	rsp, err := c.BillingUsageShow(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseBillingUsageShowResponse(rsp)
+}
+
 // BroadcastPreferencesShowWithResponse request returning *BroadcastPreferencesShowResponse
 func (c *ClientWithResponses) BroadcastPreferencesShowWithResponse(ctx context.Context, token string, reqEditors ...RequestEditorFn) (*BroadcastPreferencesShowResponse, error) {
 	rsp, err := c.BroadcastPreferencesShow(ctx, token, reqEditors...)
@@ -105687,6 +106963,369 @@ func ParseAuthConfigShowResponse(rsp *http.Response) (*AuthConfigShowResponse, e
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest ResourceAuthConfig
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingShowResponse parses an HTTP response from a BillingShowWithResponse call
+func ParseBillingShowResponse(rsp *http.Response) (*BillingShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceBillingAccount
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingUpdateResponse parses an HTTP response from a BillingUpdateWithResponse call
+func ParseBillingUpdateResponse(rsp *http.Response) (*BillingUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceBillingAccount
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingCardCheckConfirmationsStoreResponse parses an HTTP response from a BillingCardCheckConfirmationsStoreWithResponse call
+func ParseBillingCardCheckConfirmationsStoreResponse(rsp *http.Response) (*BillingCardCheckConfirmationsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingCardCheckConfirmationsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceBillingAccount
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingCardChecksStoreResponse parses an HTTP response from a BillingCardChecksStoreWithResponse call
+func ParseBillingCardChecksStoreResponse(rsp *http.Response) (*BillingCardChecksStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingCardChecksStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceBillingCheckout
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingCardsDestroyResponse parses an HTTP response from a BillingCardsDestroyWithResponse call
+func ParseBillingCardsDestroyResponse(rsp *http.Response) (*BillingCardsDestroyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingCardsDestroyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceBillingAccount
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingCardsUpdateResponse parses an HTTP response from a BillingCardsUpdateWithResponse call
+func ParseBillingCardsUpdateResponse(rsp *http.Response) (*BillingCardsUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingCardsUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceBillingAccount
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingInvoicesIndexResponse parses an HTTP response from a BillingInvoicesIndexWithResponse call
+func ParseBillingInvoicesIndexResponse(rsp *http.Response) (*BillingInvoicesIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingInvoicesIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceListBillingInvoice
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingInvoicesShowResponse parses an HTTP response from a BillingInvoicesShowWithResponse call
+func ParseBillingInvoicesShowResponse(rsp *http.Response) (*BillingInvoicesShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingInvoicesShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceBillingInvoice
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingInvoicesPaymentsStoreResponse parses an HTTP response from a BillingInvoicesPaymentsStoreWithResponse call
+func ParseBillingInvoicesPaymentsStoreResponse(rsp *http.Response) (*BillingInvoicesPaymentsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingInvoicesPaymentsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceBillingInvoice
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingInvoicesPdfShowResponse parses an HTTP response from a BillingInvoicesPdfShowWithResponse call
+func ParseBillingInvoicesPdfShowResponse(rsp *http.Response) (*BillingInvoicesPdfShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingInvoicesPdfShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest string
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseBillingUsageShowResponse parses an HTTP response from a BillingUsageShowWithResponse call
+func ParseBillingUsageShowResponse(rsp *http.Response) (*BillingUsageShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &BillingUsageShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceBillingUsage
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
