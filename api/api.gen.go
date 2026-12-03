@@ -4644,6 +4644,12 @@ type CatalogEntry struct {
 	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
 	Id string `json:"id"`
 
+	// InputPerMtok The model's price for input tokens, in US dollars per million tokens, as a decimal string such as "0.10". Absent when the model has no per-token price.
+	InputPerMtok *string `json:"input_per_mtok,omitempty"`
+
+	// OutputPerMtok The model's price for output tokens, reasoning included, in US dollars per million tokens, as a decimal string such as "0.50". Absent when the model has no per-token price.
+	OutputPerMtok *string `json:"output_per_mtok,omitempty"`
+
 	// Suggested The jobs this model is suggested for: any of answer, classifier and fallback.
 	Suggested *[]string `json:"suggested"`
 }
