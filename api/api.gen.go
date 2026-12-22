@@ -7069,6 +7069,31 @@ type CollectionOrganizationDomainMetaStruct struct {
 	Total *int64 `json:"total,omitempty"`
 }
 
+// CollectionPendingIntegrationWorkspace defines model for CollectionPendingIntegrationWorkspace.
+type CollectionPendingIntegrationWorkspace struct {
+	// Data The items of this page, as a list; empty when nothing matches.
+	Data *[]PendingIntegrationWorkspace `json:"data"`
+
+	// Links Addresses of related pages by name, such as next; left out when there are none.
+	Links *map[string]string                              `json:"links,omitempty"`
+	Meta  CollectionPendingIntegrationWorkspaceMetaStruct `json:"meta"`
+}
+
+// CollectionPendingIntegrationWorkspaceMetaStruct defines model for CollectionPendingIntegrationWorkspaceMetaStruct.
+type CollectionPendingIntegrationWorkspaceMetaStruct struct {
+	// NextCursor Send it as cursor to read the next page; null on the last page.
+	NextCursor *string `json:"next_cursor"`
+
+	// PerPage How many items a page holds at most, such as 25.
+	PerPage int64 `json:"per_page"`
+
+	// PrevCursor Send it as cursor to read the page before; null on the first page.
+	PrevCursor *string `json:"prev_cursor"`
+
+	// Total How many items match in all; left out when the list does not count them.
+	Total *int64 `json:"total,omitempty"`
+}
+
 // CollectionPermission defines model for CollectionPermission.
 type CollectionPermission struct {
 	// Data The items of this page, as a list; empty when nothing matches.
@@ -7506,6 +7531,56 @@ type CollectionSession struct {
 
 // CollectionSessionMetaStruct defines model for CollectionSessionMetaStruct.
 type CollectionSessionMetaStruct struct {
+	// NextCursor Send it as cursor to read the next page; null on the last page.
+	NextCursor *string `json:"next_cursor"`
+
+	// PerPage How many items a page holds at most, such as 25.
+	PerPage int64 `json:"per_page"`
+
+	// PrevCursor Send it as cursor to read the page before; null on the first page.
+	PrevCursor *string `json:"prev_cursor"`
+
+	// Total How many items match in all; left out when the list does not count them.
+	Total *int64 `json:"total,omitempty"`
+}
+
+// CollectionSlackDiscussion defines model for CollectionSlackDiscussion.
+type CollectionSlackDiscussion struct {
+	// Data The items of this page, as a list; empty when nothing matches.
+	Data *[]SlackDiscussion `json:"data"`
+
+	// Links Addresses of related pages by name, such as next; left out when there are none.
+	Links *map[string]string                  `json:"links,omitempty"`
+	Meta  CollectionSlackDiscussionMetaStruct `json:"meta"`
+}
+
+// CollectionSlackDiscussionMetaStruct defines model for CollectionSlackDiscussionMetaStruct.
+type CollectionSlackDiscussionMetaStruct struct {
+	// NextCursor Send it as cursor to read the next page; null on the last page.
+	NextCursor *string `json:"next_cursor"`
+
+	// PerPage How many items a page holds at most, such as 25.
+	PerPage int64 `json:"per_page"`
+
+	// PrevCursor Send it as cursor to read the page before; null on the first page.
+	PrevCursor *string `json:"prev_cursor"`
+
+	// Total How many items match in all; left out when the list does not count them.
+	Total *int64 `json:"total,omitempty"`
+}
+
+// CollectionSlackDiscussionRoom defines model for CollectionSlackDiscussionRoom.
+type CollectionSlackDiscussionRoom struct {
+	// Data The items of this page, as a list; empty when nothing matches.
+	Data *[]SlackDiscussionRoom `json:"data"`
+
+	// Links Addresses of related pages by name, such as next; left out when there are none.
+	Links *map[string]string                      `json:"links,omitempty"`
+	Meta  CollectionSlackDiscussionRoomMetaStruct `json:"meta"`
+}
+
+// CollectionSlackDiscussionRoomMetaStruct defines model for CollectionSlackDiscussionRoomMetaStruct.
+type CollectionSlackDiscussionRoomMetaStruct struct {
 	// NextCursor Send it as cursor to read the next page; null on the last page.
 	NextCursor *string `json:"next_cursor"`
 
@@ -14396,6 +14471,21 @@ type OperatorSkill struct {
 	WhenToUse string `json:"when_to_use"`
 }
 
+// OperatorSlackChannel defines model for OperatorSlackChannel.
+type OperatorSlackChannel struct {
+	// ChannelId Slack's own id of the public channel where Operator answers, such as C0123ABCDEF.
+	ChannelId *string `json:"channel_id"`
+
+	// ChannelName Name of the channel in Slack, without the #.
+	ChannelName *string `json:"channel_name"`
+
+	// IntegrationId Id of the Slack installation the channel is on.
+	IntegrationId *string `json:"integration_id"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+}
+
 // OperatorSuggestionOutcome defines model for OperatorSuggestionOutcome.
 type OperatorSuggestionOutcome struct {
 	// Made True when the suggestion was made. False when nothing was, as when the same suggestion was made before.
@@ -14677,6 +14767,45 @@ type PastConversations struct {
 
 	// TotalEstimate How many other conversations the customer has, counted only up to 100, so 100 means 100 or more.
 	TotalEstimate int64 `json:"total_estimate"`
+}
+
+// PendingIntegration defines model for PendingIntegration.
+type PendingIntegration struct {
+	// AccountName The installed account's name at the tool, such as the Slack workspace's name.
+	AccountName string `json:"account_name"`
+
+	// Email The approver's email at the tool; empty when the tool did not share it.
+	Email string `json:"email"`
+
+	// ExpiresAt When the pending install stops waiting and must be started again.
+	ExpiresAt time.Time `json:"expires_at"`
+
+	// Name The approver's name at the tool; empty when the tool did not share it.
+	Name string `json:"name"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Provider The tool installed, such as slack.
+	Provider string `json:"provider"`
+
+	// Taken Whether a dimmi workspace already holds this account.
+	Taken bool `json:"taken"`
+}
+
+// PendingIntegrationWorkspace defines model for PendingIntegrationWorkspace.
+type PendingIntegrationWorkspace struct {
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Name The workspace's name.
+	Name string `json:"name"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Slug The workspace's short name in dashboard addresses.
+	Slug string `json:"slug"`
 }
 
 // Permission defines model for Permission.
@@ -16446,6 +16575,11 @@ type ResourceOperatorSkill struct {
 	Data OperatorSkill `json:"data"`
 }
 
+// ResourceOperatorSlackChannel defines model for ResourceOperatorSlackChannel.
+type ResourceOperatorSlackChannel struct {
+	Data OperatorSlackChannel `json:"data"`
+}
+
 // ResourceOperatorSuggestionOutcome defines model for ResourceOperatorSuggestionOutcome.
 type ResourceOperatorSuggestionOutcome struct {
 	Data OperatorSuggestionOutcome `json:"data"`
@@ -16469,6 +16603,11 @@ type ResourceOrganizationDomain struct {
 // ResourcePasswordChange defines model for ResourcePasswordChange.
 type ResourcePasswordChange struct {
 	Data PasswordChange `json:"data"`
+}
+
+// ResourcePendingIntegration defines model for ResourcePendingIntegration.
+type ResourcePendingIntegration struct {
+	Data PendingIntegration `json:"data"`
 }
 
 // ResourcePersonalAccessToken defines model for ResourcePersonalAccessToken.
@@ -16609,6 +16748,11 @@ type ResourceSeriesTrace struct {
 // ResourceSlackChannel defines model for ResourceSlackChannel.
 type ResourceSlackChannel struct {
 	Data SlackChannel `json:"data"`
+}
+
+// ResourceSlackDiscussion defines model for ResourceSlackDiscussion.
+type ResourceSlackDiscussion struct {
+	Data SlackDiscussion `json:"data"`
 }
 
 // ResourceSlackRoom defines model for ResourceSlackRoom.
@@ -18515,6 +18659,42 @@ type SlackChannel struct {
 	UpdatedAt time.Time `json:"updated_at"`
 }
 
+// SlackDiscussion defines model for SlackDiscussion.
+type SlackDiscussion struct {
+	// ChannelName The Slack channel's name, such as #billing.
+	ChannelName string `json:"channel_name"`
+
+	// ExternalChannel Slack's own id of the channel, such as C0123ABCD.
+	ExternalChannel string `json:"external_channel"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// StartedAt When the discussion started.
+	StartedAt time.Time `json:"started_at"`
+
+	// Url Address of the discussion's thread in Slack.
+	Url string `json:"url"`
+}
+
+// SlackDiscussionRoom defines model for SlackDiscussionRoom.
+type SlackDiscussionRoom struct {
+	// ChannelId Id of the Slack connection the channel belongs to, such as chn_....
+	ChannelId string `json:"channel_id"`
+
+	// ExternalId Slack's own id of the channel, such as C0123ABCD.
+	ExternalId string `json:"external_id"`
+
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Name The Slack channel's name.
+	Name string `json:"name"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+}
+
 // SlackPostable defines model for SlackPostable.
 type SlackPostable struct {
 	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
@@ -18611,6 +18791,9 @@ type SlackRoomSettingsBody struct {
 	// AutoReplyAfterSeconds Seconds after a new conversation starts before the automatic reply is posted, from 0 to 900; 0 sends no automatic reply. Such as 60.
 	AutoReplyAfterSeconds *int64 `json:"auto_reply_after_seconds,omitempty"`
 
+	// AutoReplyMessage What the automatic reply says, 1 to 1000 characters, such as Thanks, we have seen this and will reply soon.
+	AutoReplyMessage *string `json:"auto_reply_message,omitempty"`
+
 	// RequestSensitivity How readily a message counts as a request: conservative needs more confidence, aggressive accepts less.
 	RequestSensitivity *SlackRoomSettingsBodyRequestSensitivity `json:"request_sensitivity,omitempty"`
 
@@ -18629,6 +18812,9 @@ type SlackRoomSettingsBodyRequestSensitivity string
 
 // SlackSetup defines model for SlackSetup.
 type SlackSetup struct {
+	// CommandsUrl dimmi's address Slack sends the /dimmi slash command to.
+	CommandsUrl string `json:"commands_url"`
+
 	// Complete True once the connection is active, so its Slack app needs no more setting up.
 	Complete bool `json:"complete"`
 
@@ -18914,6 +19100,15 @@ type StartAnswer struct {
 
 	// UserCode Device sign-in only: the code to type on the page at url.
 	UserCode *string `json:"user_code,omitempty"`
+}
+
+// StartSlackDiscussionRequestBody defines model for StartSlackDiscussionRequestBody.
+type StartSlackDiscussionRequestBody struct {
+	// Message Words to open the discussion with, posted in the thread under your name and kept as your note. Optional.
+	Message *string `json:"message,omitempty"`
+
+	// RoomId Id of the internal Slack channel, such as chr_..., from the list of channels a discussion can start in.
+	RoomId string `json:"room_id"`
 }
 
 // StoreAIAttributeRequestBody defines model for StoreAIAttributeRequestBody.
@@ -19772,6 +19967,9 @@ type StoreSlackChannelRequestBody struct {
 
 	// SigningSecret The app's signing secret, needed with webhook.
 	SigningSecret *string `json:"signing_secret,omitempty"`
+
+	// WorkflowSteps true adds a Workflow Builder step that opens a conversation to the manifest. Slack allows it only in apps nobody outside the organization installs, on paid plans.
+	WorkflowSteps *bool `json:"workflow_steps,omitempty"`
 }
 
 // StoreSlackChannelRequestBodyInboundTransport webhook (Slack calls dimmi) or socket (dimmi keeps a connection open, which needs app_token).
@@ -22444,6 +22642,15 @@ type UpdateOperatorSettingsRequestBody struct {
 
 	// TriageOnArrival true has Operator triage new conversations as they arrive.
 	TriageOnArrival *bool `json:"triage_on_arrival,omitempty"`
+}
+
+// UpdateOperatorSlackChannelRequestBody defines model for UpdateOperatorSlackChannelRequestBody.
+type UpdateOperatorSlackChannelRequestBody struct {
+	// ChannelId Slack's own id of a public channel, such as C0123ABCDEF. Find it with GET /integrations/{integration}/slack-channels.
+	ChannelId string `json:"channel_id"`
+
+	// IntegrationId Id of the Slack installation the channel is on.
+	IntegrationId string `json:"integration_id"`
 }
 
 // UpdatePasswordResetRequestBody defines model for UpdatePasswordResetRequestBody.
@@ -26361,6 +26568,9 @@ type ConversationsReadStateUpdateJSONRequestBody = ReadStateRequestBody
 // ConversationsRepliesStoreJSONRequestBody defines body for ConversationsRepliesStore for application/json ContentType.
 type ConversationsRepliesStoreJSONRequestBody = ReplyRequestBody
 
+// ConversationsSlackDiscussionsStoreJSONRequestBody defines body for ConversationsSlackDiscussionsStore for application/json ContentType.
+type ConversationsSlackDiscussionsStoreJSONRequestBody = StartSlackDiscussionRequestBody
+
 // ConversationsTagsStoreJSONRequestBody defines body for ConversationsTagsStore for application/json ContentType.
 type ConversationsTagsStoreJSONRequestBody = StoreConversationTagsRequestBody
 
@@ -26630,6 +26840,9 @@ type OperatorRoutinesStateUpdateJSONRequestBody = SaveOperatorRoutineStateReques
 
 // OperatorSettingsUpdateJSONRequestBody defines body for OperatorSettingsUpdate for application/json ContentType.
 type OperatorSettingsUpdateJSONRequestBody = UpdateOperatorSettingsRequestBody
+
+// OperatorSlackChannelUpdateJSONRequestBody defines body for OperatorSlackChannelUpdate for application/json ContentType.
+type OperatorSlackChannelUpdateJSONRequestBody = UpdateOperatorSlackChannelRequestBody
 
 // OperatorSuggestionsArticleEditsStoreJSONRequestBody defines body for OperatorSuggestionsArticleEditsStore for application/json ContentType.
 type OperatorSuggestionsArticleEditsStoreJSONRequestBody = StoreArticleEditSuggestionRequestBody
@@ -27540,6 +27753,9 @@ type ClientInterface interface {
 
 	ChannelsSlackStore(ctx context.Context, body ChannelsSlackStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ChannelsSlackDiscussionRoomsIndex request
+	ChannelsSlackDiscussionRoomsIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ChannelsWhatsappIndex request
 	ChannelsWhatsappIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -27963,6 +28179,14 @@ type ClientInterface interface {
 
 	// ConversationsSlaClocksIndex request
 	ConversationsSlaClocksIndex(ctx context.Context, conversation string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConversationsSlackDiscussionsIndex request
+	ConversationsSlackDiscussionsIndex(ctx context.Context, conversation string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ConversationsSlackDiscussionsStoreWithBody request with any body
+	ConversationsSlackDiscussionsStoreWithBody(ctx context.Context, conversation string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ConversationsSlackDiscussionsStore(ctx context.Context, conversation string, body ConversationsSlackDiscussionsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ConversationsTagsStoreWithBody request with any body
 	ConversationsTagsStoreWithBody(ctx context.Context, conversation string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -28512,6 +28736,15 @@ type ClientInterface interface {
 
 	IntegrationsKeyInstallationsStore(ctx context.Context, provider string, body IntegrationsKeyInstallationsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// IntegrationsPendingShow request
+	IntegrationsPendingShow(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IntegrationsPendingAttachmentsStore request
+	IntegrationsPendingAttachmentsStore(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// IntegrationsPendingWorkspacesIndex request
+	IntegrationsPendingWorkspacesIndex(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// InvitationsIndex request
 	InvitationsIndex(ctx context.Context, params *InvitationsIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -28832,6 +29065,17 @@ type ClientInterface interface {
 
 	// OperatorSkillsShow request
 	OperatorSkillsShow(ctx context.Context, skill string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// OperatorSlackChannelDestroy request
+	OperatorSlackChannelDestroy(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// OperatorSlackChannelShow request
+	OperatorSlackChannelShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// OperatorSlackChannelUpdateWithBody request with any body
+	OperatorSlackChannelUpdateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	OperatorSlackChannelUpdate(ctx context.Context, body OperatorSlackChannelUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// OperatorSuggestionsArticleEditsStoreWithBody request with any body
 	OperatorSuggestionsArticleEditsStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -32128,6 +32372,18 @@ func (c *Client) ChannelsSlackStore(ctx context.Context, body ChannelsSlackStore
 	return c.Client.Do(req)
 }
 
+func (c *Client) ChannelsSlackDiscussionRoomsIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewChannelsSlackDiscussionRoomsIndexRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) ChannelsWhatsappIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewChannelsWhatsappIndexRequest(c.Server)
 	if err != nil {
@@ -33990,6 +34246,42 @@ func (c *Client) ConversationsRestoreStore(ctx context.Context, conversation str
 
 func (c *Client) ConversationsSlaClocksIndex(ctx context.Context, conversation string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewConversationsSlaClocksIndexRequest(c.Server, conversation)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ConversationsSlackDiscussionsIndex(ctx context.Context, conversation string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConversationsSlackDiscussionsIndexRequest(c.Server, conversation)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ConversationsSlackDiscussionsStoreWithBody(ctx context.Context, conversation string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConversationsSlackDiscussionsStoreRequestWithBody(c.Server, conversation, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ConversationsSlackDiscussionsStore(ctx context.Context, conversation string, body ConversationsSlackDiscussionsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewConversationsSlackDiscussionsStoreRequest(c.Server, conversation, body)
 	if err != nil {
 		return nil, err
 	}
@@ -36412,6 +36704,42 @@ func (c *Client) IntegrationsKeyInstallationsStore(ctx context.Context, provider
 	return c.Client.Do(req)
 }
 
+func (c *Client) IntegrationsPendingShow(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIntegrationsPendingShowRequest(c.Server, provider)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) IntegrationsPendingAttachmentsStore(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIntegrationsPendingAttachmentsStoreRequest(c.Server, provider)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) IntegrationsPendingWorkspacesIndex(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewIntegrationsPendingWorkspacesIndexRequest(c.Server, provider)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) InvitationsIndex(ctx context.Context, params *InvitationsIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewInvitationsIndexRequest(c.Server, params)
 	if err != nil {
@@ -37806,6 +38134,54 @@ func (c *Client) OperatorSkillsIndex(ctx context.Context, reqEditors ...RequestE
 
 func (c *Client) OperatorSkillsShow(ctx context.Context, skill string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewOperatorSkillsShowRequest(c.Server, skill)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) OperatorSlackChannelDestroy(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewOperatorSlackChannelDestroyRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) OperatorSlackChannelShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewOperatorSlackChannelShowRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) OperatorSlackChannelUpdateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewOperatorSlackChannelUpdateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) OperatorSlackChannelUpdate(ctx context.Context, body OperatorSlackChannelUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewOperatorSlackChannelUpdateRequest(c.Server, body)
 	if err != nil {
 		return nil, err
 	}
@@ -47916,6 +48292,33 @@ func NewChannelsSlackStoreRequestWithBody(server string, contentType string, bod
 	return req, nil
 }
 
+// NewChannelsSlackDiscussionRoomsIndexRequest generates requests for ChannelsSlackDiscussionRoomsIndex
+func NewChannelsSlackDiscussionRoomsIndexRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/channels/slack/discussion-rooms")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewChannelsWhatsappIndexRequest generates requests for ChannelsWhatsappIndex
 func NewChannelsWhatsappIndexRequest(server string) (*http.Request, error) {
 	var err error
@@ -53940,6 +54343,87 @@ func NewConversationsSlaClocksIndexRequest(server string, conversation string) (
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewConversationsSlackDiscussionsIndexRequest generates requests for ConversationsSlackDiscussionsIndex
+func NewConversationsSlackDiscussionsIndexRequest(server string, conversation string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "conversation", runtime.ParamLocationPath, conversation)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/conversations/%s/slack-discussions", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewConversationsSlackDiscussionsStoreRequest calls the generic ConversationsSlackDiscussionsStore builder with application/json body
+func NewConversationsSlackDiscussionsStoreRequest(server string, conversation string, body ConversationsSlackDiscussionsStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewConversationsSlackDiscussionsStoreRequestWithBody(server, conversation, "application/json", bodyReader)
+}
+
+// NewConversationsSlackDiscussionsStoreRequestWithBody generates requests for ConversationsSlackDiscussionsStore with any type of body
+func NewConversationsSlackDiscussionsStoreRequestWithBody(server string, conversation string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "conversation", runtime.ParamLocationPath, conversation)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/conversations/%s/slack-discussions", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -60364,6 +60848,108 @@ func NewIntegrationsKeyInstallationsStoreRequestWithBody(server string, provider
 	return req, nil
 }
 
+// NewIntegrationsPendingShowRequest generates requests for IntegrationsPendingShow
+func NewIntegrationsPendingShowRequest(server string, provider string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "provider", runtime.ParamLocationPath, provider)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/%s/pending", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewIntegrationsPendingAttachmentsStoreRequest generates requests for IntegrationsPendingAttachmentsStore
+func NewIntegrationsPendingAttachmentsStoreRequest(server string, provider string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "provider", runtime.ParamLocationPath, provider)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/%s/pending/attachments", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewIntegrationsPendingWorkspacesIndexRequest generates requests for IntegrationsPendingWorkspacesIndex
+func NewIntegrationsPendingWorkspacesIndexRequest(server string, provider string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "provider", runtime.ParamLocationPath, provider)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/integrations/%s/pending/workspaces", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewInvitationsIndexRequest generates requests for InvitationsIndex
 func NewInvitationsIndexRequest(server string, params *InvitationsIndexParams) (*http.Request, error) {
 	var err error
@@ -64136,6 +64722,100 @@ func NewOperatorSkillsShowRequest(server string, skill string) (*http.Request, e
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewOperatorSlackChannelDestroyRequest generates requests for OperatorSlackChannelDestroy
+func NewOperatorSlackChannelDestroyRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/operator/slack-channel")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewOperatorSlackChannelShowRequest generates requests for OperatorSlackChannelShow
+func NewOperatorSlackChannelShowRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/operator/slack-channel")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewOperatorSlackChannelUpdateRequest calls the generic OperatorSlackChannelUpdate builder with application/json body
+func NewOperatorSlackChannelUpdateRequest(server string, body OperatorSlackChannelUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewOperatorSlackChannelUpdateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewOperatorSlackChannelUpdateRequestWithBody generates requests for OperatorSlackChannelUpdate with any type of body
+func NewOperatorSlackChannelUpdateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/operator/slack-channel")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -76280,6 +76960,9 @@ type ClientWithResponsesInterface interface {
 
 	ChannelsSlackStoreWithResponse(ctx context.Context, body ChannelsSlackStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*ChannelsSlackStoreResponse, error)
 
+	// ChannelsSlackDiscussionRoomsIndexWithResponse request
+	ChannelsSlackDiscussionRoomsIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ChannelsSlackDiscussionRoomsIndexResponse, error)
+
 	// ChannelsWhatsappIndexWithResponse request
 	ChannelsWhatsappIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ChannelsWhatsappIndexResponse, error)
 
@@ -76703,6 +77386,14 @@ type ClientWithResponsesInterface interface {
 
 	// ConversationsSlaClocksIndexWithResponse request
 	ConversationsSlaClocksIndexWithResponse(ctx context.Context, conversation string, reqEditors ...RequestEditorFn) (*ConversationsSlaClocksIndexResponse, error)
+
+	// ConversationsSlackDiscussionsIndexWithResponse request
+	ConversationsSlackDiscussionsIndexWithResponse(ctx context.Context, conversation string, reqEditors ...RequestEditorFn) (*ConversationsSlackDiscussionsIndexResponse, error)
+
+	// ConversationsSlackDiscussionsStoreWithBodyWithResponse request with any body
+	ConversationsSlackDiscussionsStoreWithBodyWithResponse(ctx context.Context, conversation string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConversationsSlackDiscussionsStoreResponse, error)
+
+	ConversationsSlackDiscussionsStoreWithResponse(ctx context.Context, conversation string, body ConversationsSlackDiscussionsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*ConversationsSlackDiscussionsStoreResponse, error)
 
 	// ConversationsTagsStoreWithBodyWithResponse request with any body
 	ConversationsTagsStoreWithBodyWithResponse(ctx context.Context, conversation string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConversationsTagsStoreResponse, error)
@@ -77252,6 +77943,15 @@ type ClientWithResponsesInterface interface {
 
 	IntegrationsKeyInstallationsStoreWithResponse(ctx context.Context, provider string, body IntegrationsKeyInstallationsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*IntegrationsKeyInstallationsStoreResponse, error)
 
+	// IntegrationsPendingShowWithResponse request
+	IntegrationsPendingShowWithResponse(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*IntegrationsPendingShowResponse, error)
+
+	// IntegrationsPendingAttachmentsStoreWithResponse request
+	IntegrationsPendingAttachmentsStoreWithResponse(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*IntegrationsPendingAttachmentsStoreResponse, error)
+
+	// IntegrationsPendingWorkspacesIndexWithResponse request
+	IntegrationsPendingWorkspacesIndexWithResponse(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*IntegrationsPendingWorkspacesIndexResponse, error)
+
 	// InvitationsIndexWithResponse request
 	InvitationsIndexWithResponse(ctx context.Context, params *InvitationsIndexParams, reqEditors ...RequestEditorFn) (*InvitationsIndexResponse, error)
 
@@ -77572,6 +78272,17 @@ type ClientWithResponsesInterface interface {
 
 	// OperatorSkillsShowWithResponse request
 	OperatorSkillsShowWithResponse(ctx context.Context, skill string, reqEditors ...RequestEditorFn) (*OperatorSkillsShowResponse, error)
+
+	// OperatorSlackChannelDestroyWithResponse request
+	OperatorSlackChannelDestroyWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*OperatorSlackChannelDestroyResponse, error)
+
+	// OperatorSlackChannelShowWithResponse request
+	OperatorSlackChannelShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*OperatorSlackChannelShowResponse, error)
+
+	// OperatorSlackChannelUpdateWithBodyWithResponse request with any body
+	OperatorSlackChannelUpdateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*OperatorSlackChannelUpdateResponse, error)
+
+	OperatorSlackChannelUpdateWithResponse(ctx context.Context, body OperatorSlackChannelUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*OperatorSlackChannelUpdateResponse, error)
 
 	// OperatorSuggestionsArticleEditsStoreWithBodyWithResponse request with any body
 	OperatorSuggestionsArticleEditsStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*OperatorSuggestionsArticleEditsStoreResponse, error)
@@ -81743,6 +82454,29 @@ func (r ChannelsSlackStoreResponse) StatusCode() int {
 	return 0
 }
 
+type ChannelsSlackDiscussionRoomsIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CollectionSlackDiscussionRoom
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ChannelsSlackDiscussionRoomsIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ChannelsSlackDiscussionRoomsIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type ChannelsWhatsappIndexResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -84302,6 +85036,52 @@ func (r ConversationsSlaClocksIndexResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r ConversationsSlaClocksIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ConversationsSlackDiscussionsIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CollectionSlackDiscussion
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ConversationsSlackDiscussionsIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConversationsSlackDiscussionsIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ConversationsSlackDiscussionsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ResourceSlackDiscussion
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ConversationsSlackDiscussionsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ConversationsSlackDiscussionsStoreResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -87651,6 +88431,75 @@ func (r IntegrationsKeyInstallationsStoreResponse) StatusCode() int {
 	return 0
 }
 
+type IntegrationsPendingShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourcePendingIntegration
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r IntegrationsPendingShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IntegrationsPendingShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type IntegrationsPendingAttachmentsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceIntegration
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r IntegrationsPendingAttachmentsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IntegrationsPendingAttachmentsStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type IntegrationsPendingWorkspacesIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CollectionPendingIntegrationWorkspace
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r IntegrationsPendingWorkspacesIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r IntegrationsPendingWorkspacesIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type InvitationsIndexResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -89636,6 +90485,74 @@ func (r OperatorSkillsShowResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r OperatorSkillsShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type OperatorSlackChannelDestroyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r OperatorSlackChannelDestroyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r OperatorSlackChannelDestroyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type OperatorSlackChannelShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceOperatorSlackChannel
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r OperatorSlackChannelShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r OperatorSlackChannelShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type OperatorSlackChannelUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceOperatorSlackChannel
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r OperatorSlackChannelUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r OperatorSlackChannelUpdateResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -97017,6 +97934,15 @@ func (c *ClientWithResponses) ChannelsSlackStoreWithResponse(ctx context.Context
 	return ParseChannelsSlackStoreResponse(rsp)
 }
 
+// ChannelsSlackDiscussionRoomsIndexWithResponse request returning *ChannelsSlackDiscussionRoomsIndexResponse
+func (c *ClientWithResponses) ChannelsSlackDiscussionRoomsIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ChannelsSlackDiscussionRoomsIndexResponse, error) {
+	rsp, err := c.ChannelsSlackDiscussionRoomsIndex(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseChannelsSlackDiscussionRoomsIndexResponse(rsp)
+}
+
 // ChannelsWhatsappIndexWithResponse request returning *ChannelsWhatsappIndexResponse
 func (c *ClientWithResponses) ChannelsWhatsappIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ChannelsWhatsappIndexResponse, error) {
 	rsp, err := c.ChannelsWhatsappIndex(ctx, reqEditors...)
@@ -98375,6 +99301,32 @@ func (c *ClientWithResponses) ConversationsSlaClocksIndexWithResponse(ctx contex
 		return nil, err
 	}
 	return ParseConversationsSlaClocksIndexResponse(rsp)
+}
+
+// ConversationsSlackDiscussionsIndexWithResponse request returning *ConversationsSlackDiscussionsIndexResponse
+func (c *ClientWithResponses) ConversationsSlackDiscussionsIndexWithResponse(ctx context.Context, conversation string, reqEditors ...RequestEditorFn) (*ConversationsSlackDiscussionsIndexResponse, error) {
+	rsp, err := c.ConversationsSlackDiscussionsIndex(ctx, conversation, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConversationsSlackDiscussionsIndexResponse(rsp)
+}
+
+// ConversationsSlackDiscussionsStoreWithBodyWithResponse request with arbitrary body returning *ConversationsSlackDiscussionsStoreResponse
+func (c *ClientWithResponses) ConversationsSlackDiscussionsStoreWithBodyWithResponse(ctx context.Context, conversation string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ConversationsSlackDiscussionsStoreResponse, error) {
+	rsp, err := c.ConversationsSlackDiscussionsStoreWithBody(ctx, conversation, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConversationsSlackDiscussionsStoreResponse(rsp)
+}
+
+func (c *ClientWithResponses) ConversationsSlackDiscussionsStoreWithResponse(ctx context.Context, conversation string, body ConversationsSlackDiscussionsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*ConversationsSlackDiscussionsStoreResponse, error) {
+	rsp, err := c.ConversationsSlackDiscussionsStore(ctx, conversation, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseConversationsSlackDiscussionsStoreResponse(rsp)
 }
 
 // ConversationsTagsStoreWithBodyWithResponse request with arbitrary body returning *ConversationsTagsStoreResponse
@@ -100131,6 +101083,33 @@ func (c *ClientWithResponses) IntegrationsKeyInstallationsStoreWithResponse(ctx 
 	return ParseIntegrationsKeyInstallationsStoreResponse(rsp)
 }
 
+// IntegrationsPendingShowWithResponse request returning *IntegrationsPendingShowResponse
+func (c *ClientWithResponses) IntegrationsPendingShowWithResponse(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*IntegrationsPendingShowResponse, error) {
+	rsp, err := c.IntegrationsPendingShow(ctx, provider, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIntegrationsPendingShowResponse(rsp)
+}
+
+// IntegrationsPendingAttachmentsStoreWithResponse request returning *IntegrationsPendingAttachmentsStoreResponse
+func (c *ClientWithResponses) IntegrationsPendingAttachmentsStoreWithResponse(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*IntegrationsPendingAttachmentsStoreResponse, error) {
+	rsp, err := c.IntegrationsPendingAttachmentsStore(ctx, provider, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIntegrationsPendingAttachmentsStoreResponse(rsp)
+}
+
+// IntegrationsPendingWorkspacesIndexWithResponse request returning *IntegrationsPendingWorkspacesIndexResponse
+func (c *ClientWithResponses) IntegrationsPendingWorkspacesIndexWithResponse(ctx context.Context, provider string, reqEditors ...RequestEditorFn) (*IntegrationsPendingWorkspacesIndexResponse, error) {
+	rsp, err := c.IntegrationsPendingWorkspacesIndex(ctx, provider, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseIntegrationsPendingWorkspacesIndexResponse(rsp)
+}
+
 // InvitationsIndexWithResponse request returning *InvitationsIndexResponse
 func (c *ClientWithResponses) InvitationsIndexWithResponse(ctx context.Context, params *InvitationsIndexParams, reqEditors ...RequestEditorFn) (*InvitationsIndexResponse, error) {
 	rsp, err := c.InvitationsIndex(ctx, params, reqEditors...)
@@ -101152,6 +102131,41 @@ func (c *ClientWithResponses) OperatorSkillsShowWithResponse(ctx context.Context
 		return nil, err
 	}
 	return ParseOperatorSkillsShowResponse(rsp)
+}
+
+// OperatorSlackChannelDestroyWithResponse request returning *OperatorSlackChannelDestroyResponse
+func (c *ClientWithResponses) OperatorSlackChannelDestroyWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*OperatorSlackChannelDestroyResponse, error) {
+	rsp, err := c.OperatorSlackChannelDestroy(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseOperatorSlackChannelDestroyResponse(rsp)
+}
+
+// OperatorSlackChannelShowWithResponse request returning *OperatorSlackChannelShowResponse
+func (c *ClientWithResponses) OperatorSlackChannelShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*OperatorSlackChannelShowResponse, error) {
+	rsp, err := c.OperatorSlackChannelShow(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseOperatorSlackChannelShowResponse(rsp)
+}
+
+// OperatorSlackChannelUpdateWithBodyWithResponse request with arbitrary body returning *OperatorSlackChannelUpdateResponse
+func (c *ClientWithResponses) OperatorSlackChannelUpdateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*OperatorSlackChannelUpdateResponse, error) {
+	rsp, err := c.OperatorSlackChannelUpdateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseOperatorSlackChannelUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) OperatorSlackChannelUpdateWithResponse(ctx context.Context, body OperatorSlackChannelUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*OperatorSlackChannelUpdateResponse, error) {
+	rsp, err := c.OperatorSlackChannelUpdate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseOperatorSlackChannelUpdateResponse(rsp)
 }
 
 // OperatorSuggestionsArticleEditsStoreWithBodyWithResponse request with arbitrary body returning *OperatorSuggestionsArticleEditsStoreResponse
@@ -108719,6 +109733,39 @@ func ParseChannelsSlackStoreResponse(rsp *http.Response) (*ChannelsSlackStoreRes
 	return response, nil
 }
 
+// ParseChannelsSlackDiscussionRoomsIndexResponse parses an HTTP response from a ChannelsSlackDiscussionRoomsIndexWithResponse call
+func ParseChannelsSlackDiscussionRoomsIndexResponse(rsp *http.Response) (*ChannelsSlackDiscussionRoomsIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ChannelsSlackDiscussionRoomsIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CollectionSlackDiscussionRoom
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseChannelsWhatsappIndexResponse parses an HTTP response from a ChannelsWhatsappIndexWithResponse call
 func ParseChannelsWhatsappIndexResponse(rsp *http.Response) (*ChannelsWhatsappIndexResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -112325,6 +113372,72 @@ func ParseConversationsSlaClocksIndexResponse(rsp *http.Response) (*Conversation
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseConversationsSlackDiscussionsIndexResponse parses an HTTP response from a ConversationsSlackDiscussionsIndexWithResponse call
+func ParseConversationsSlackDiscussionsIndexResponse(rsp *http.Response) (*ConversationsSlackDiscussionsIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConversationsSlackDiscussionsIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CollectionSlackDiscussion
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseConversationsSlackDiscussionsStoreResponse parses an HTTP response from a ConversationsSlackDiscussionsStoreWithResponse call
+func ParseConversationsSlackDiscussionsStoreResponse(rsp *http.Response) (*ConversationsSlackDiscussionsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ConversationsSlackDiscussionsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceSlackDiscussion
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest ResponseError
@@ -117051,6 +118164,105 @@ func ParseIntegrationsKeyInstallationsStoreResponse(rsp *http.Response) (*Integr
 	return response, nil
 }
 
+// ParseIntegrationsPendingShowResponse parses an HTTP response from a IntegrationsPendingShowWithResponse call
+func ParseIntegrationsPendingShowResponse(rsp *http.Response) (*IntegrationsPendingShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IntegrationsPendingShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourcePendingIntegration
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseIntegrationsPendingAttachmentsStoreResponse parses an HTTP response from a IntegrationsPendingAttachmentsStoreWithResponse call
+func ParseIntegrationsPendingAttachmentsStoreResponse(rsp *http.Response) (*IntegrationsPendingAttachmentsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IntegrationsPendingAttachmentsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceIntegration
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseIntegrationsPendingWorkspacesIndexResponse parses an HTTP response from a IntegrationsPendingWorkspacesIndexWithResponse call
+func ParseIntegrationsPendingWorkspacesIndexResponse(rsp *http.Response) (*IntegrationsPendingWorkspacesIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &IntegrationsPendingWorkspacesIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CollectionPendingIntegrationWorkspace
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseInvitationsIndexResponse parses an HTTP response from a InvitationsIndexWithResponse call
 func ParseInvitationsIndexResponse(rsp *http.Response) (*InvitationsIndexResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -119835,6 +121047,98 @@ func ParseOperatorSkillsShowResponse(rsp *http.Response) (*OperatorSkillsShowRes
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest ResourceOperatorSkill
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseOperatorSlackChannelDestroyResponse parses an HTTP response from a OperatorSlackChannelDestroyWithResponse call
+func ParseOperatorSlackChannelDestroyResponse(rsp *http.Response) (*OperatorSlackChannelDestroyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &OperatorSlackChannelDestroyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseOperatorSlackChannelShowResponse parses an HTTP response from a OperatorSlackChannelShowWithResponse call
+func ParseOperatorSlackChannelShowResponse(rsp *http.Response) (*OperatorSlackChannelShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &OperatorSlackChannelShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceOperatorSlackChannel
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseOperatorSlackChannelUpdateResponse parses an HTTP response from a OperatorSlackChannelUpdateWithResponse call
+func ParseOperatorSlackChannelUpdateResponse(rsp *http.Response) (*OperatorSlackChannelUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &OperatorSlackChannelUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceOperatorSlackChannel
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
