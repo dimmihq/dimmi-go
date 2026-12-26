@@ -8161,6 +8161,31 @@ type CollectionVideoPreferenceMetaStruct struct {
 	Total *int64 `json:"total,omitempty"`
 }
 
+// CollectionWaitingCall defines model for CollectionWaitingCall.
+type CollectionWaitingCall struct {
+	// Data The items of this page, as a list; empty when nothing matches.
+	Data *[]WaitingCall `json:"data"`
+
+	// Links Addresses of related pages by name, such as next; left out when there are none.
+	Links *map[string]string              `json:"links,omitempty"`
+	Meta  CollectionWaitingCallMetaStruct `json:"meta"`
+}
+
+// CollectionWaitingCallMetaStruct defines model for CollectionWaitingCallMetaStruct.
+type CollectionWaitingCallMetaStruct struct {
+	// NextCursor Send it as cursor to read the next page; null on the last page.
+	NextCursor *string `json:"next_cursor"`
+
+	// PerPage How many items a page holds at most, such as 25.
+	PerPage int64 `json:"per_page"`
+
+	// PrevCursor Send it as cursor to read the page before; null on the first page.
+	PrevCursor *string `json:"prev_cursor"`
+
+	// Total How many items match in all; left out when the list does not count them.
+	Total *int64 `json:"total,omitempty"`
+}
+
 // CollectionWebhookDelivery defines model for CollectionWebhookDelivery.
 type CollectionWebhookDelivery struct {
 	// Data The items of this page, as a list; empty when nothing matches.
@@ -23921,6 +23946,27 @@ type VoiceCall struct {
 	Url string `json:"url"`
 }
 
+// WaitingCall defines model for WaitingCall.
+type WaitingCall struct {
+	// ConversationId Id of the conversation the call goes on in, such as conv_8f3k2m.
+	ConversationId string `json:"conversation_id"`
+
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// QueuedAt Since when the visitor waits for a teammate.
+	QueuedAt time.Time `json:"queued_at"`
+
+	// Ringing Whether the call rings for a teammate now.
+	Ringing bool `json:"ringing"`
+
+	// Visitor The visitor's name. Null when they gave none.
+	Visitor *string `json:"visitor"`
+}
+
 // Warning defines model for Warning.
 type Warning struct {
 	// Code Which kind of likely mistake was found in the audience rules: negative_or, impossible_and or page_rule_is_public.
@@ -28562,6 +28608,9 @@ type ClientInterface interface {
 
 	BroadcastsTestsStore(ctx context.Context, broadcast string, body BroadcastsTestsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// CallsWaitingIndex request
+	CallsWaitingIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// CallsAnswersStore request
 	CallsAnswersStore(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -33056,6 +33105,18 @@ func (c *Client) BroadcastsTestsStoreWithBody(ctx context.Context, broadcast str
 
 func (c *Client) BroadcastsTestsStore(ctx context.Context, broadcast string, body BroadcastsTestsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewBroadcastsTestsStoreRequest(c.Server, broadcast, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CallsWaitingIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsWaitingIndexRequest(c.Server)
 	if err != nil {
 		return nil, err
 	}
@@ -49162,6 +49223,33 @@ func NewBroadcastsTestsStoreRequestWithBody(server string, broadcast string, con
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCallsWaitingIndexRequest generates requests for CallsWaitingIndex
+func NewCallsWaitingIndexRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/calls/waiting")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -79369,6 +79457,9 @@ type ClientWithResponsesInterface interface {
 
 	BroadcastsTestsStoreWithResponse(ctx context.Context, broadcast string, body BroadcastsTestsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*BroadcastsTestsStoreResponse, error)
 
+	// CallsWaitingIndexWithResponse request
+	CallsWaitingIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CallsWaitingIndexResponse, error)
+
 	// CallsAnswersStoreWithResponse request
 	CallsAnswersStoreWithResponse(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*CallsAnswersStoreResponse, error)
 
@@ -84678,6 +84769,29 @@ func (r BroadcastsTestsStoreResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r BroadcastsTestsStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CallsWaitingIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CollectionWaitingCall
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsWaitingIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsWaitingIndexResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -100944,6 +101058,15 @@ func (c *ClientWithResponses) BroadcastsTestsStoreWithResponse(ctx context.Conte
 	return ParseBroadcastsTestsStoreResponse(rsp)
 }
 
+// CallsWaitingIndexWithResponse request returning *CallsWaitingIndexResponse
+func (c *ClientWithResponses) CallsWaitingIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*CallsWaitingIndexResponse, error) {
+	rsp, err := c.CallsWaitingIndex(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsWaitingIndexResponse(rsp)
+}
+
 // CallsAnswersStoreWithResponse request returning *CallsAnswersStoreResponse
 func (c *ClientWithResponses) CallsAnswersStoreWithResponse(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*CallsAnswersStoreResponse, error) {
 	rsp, err := c.CallsAnswersStore(ctx, call, reqEditors...)
@@ -112786,6 +112909,39 @@ func ParseBroadcastsTestsStoreResponse(rsp *http.Response) (*BroadcastsTestsStor
 	}
 
 	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsWaitingIndexResponse parses an HTTP response from a CallsWaitingIndexWithResponse call
+func ParseCallsWaitingIndexResponse(rsp *http.Response) (*CallsWaitingIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsWaitingIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CollectionWaitingCall
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest ResponseError
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
