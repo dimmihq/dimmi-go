@@ -24636,11 +24636,14 @@ type WidgetSettings struct {
 	Audiences interface{} `json:"audiences"`
 	Branding  Branding    `json:"branding"`
 
-	// CallsAvailable True when calls can be turned on: a Google or OpenAI key is set up and calls are not blocked for the workspace.
+	// CallsAvailable True when calls can be turned on: a Google or OpenAI key is set up, calls are not blocked for the workspace, and calls_need_card is false.
 	CallsAvailable bool `json:"calls_available"`
 
 	// CallsEnabled True when visitors may start a voice call with the AI agent.
 	CallsEnabled bool `json:"calls_enabled"`
+
+	// CallsNeedCard True when a card on file is all the workspace needs before it can turn calls on. Always false on a self-hosted server or with the workspace's own voice key.
+	CallsNeedCard bool `json:"calls_need_card"`
 
 	// CallsVoice How the voice on calls sounds: warm, bright, calm or deep.
 	CallsVoice string `json:"calls_voice"`
