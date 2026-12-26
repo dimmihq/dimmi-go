@@ -386,6 +386,14 @@ const (
 	ReportMetricUnitSeconds ReportMetricUnit = "seconds"
 )
 
+// Defines values for ReportOperatorMessageRequestBodyReason.
+const (
+	ReportOperatorMessageRequestBodyReasonOffensive ReportOperatorMessageRequestBodyReason = "offensive"
+	ReportOperatorMessageRequestBodyReasonOther     ReportOperatorMessageRequestBodyReason = "other"
+	ReportOperatorMessageRequestBodyReasonPrivate   ReportOperatorMessageRequestBodyReason = "private"
+	ReportOperatorMessageRequestBodyReasonWrong     ReportOperatorMessageRequestBodyReason = "wrong"
+)
+
 // Defines values for RunSeriesSimulationBodyVersion.
 const (
 	RunSeriesSimulationBodyVersionDraft RunSeriesSimulationBodyVersion = "draft"
@@ -646,6 +654,12 @@ const (
 	StoreNotificationDestinationBodyTypeSlackDm      StoreNotificationDestinationBodyType = "slack_dm"
 )
 
+// Defines values for StorePushSubscriptionRequestBodyPurpose.
+const (
+	StorePushSubscriptionRequestBodyPurposeCalls         StorePushSubscriptionRequestBodyPurpose = "calls"
+	StorePushSubscriptionRequestBodyPurposeNotifications StorePushSubscriptionRequestBodyPurpose = "notifications"
+)
+
 // Defines values for StoreRoleRequestBodyBaseRole.
 const (
 	StoreRoleRequestBodyBaseRoleAdmin  StoreRoleRequestBodyBaseRole = "admin"
@@ -666,6 +680,7 @@ const (
 
 // Defines values for StoreSessionRequestBodyGrant.
 const (
+	StoreSessionRequestBodyGrantAppCode   StoreSessionRequestBodyGrant = "app_code"
 	StoreSessionRequestBodyGrantEmailCode StoreSessionRequestBodyGrant = "email_code"
 	StoreSessionRequestBodyGrantMagicLink StoreSessionRequestBodyGrant = "magic_link"
 	StoreSessionRequestBodyGrantPassword  StoreSessionRequestBodyGrant = "password"
@@ -954,6 +969,14 @@ const (
 	WhatsAppTemplateButtonBodyTypePhoneNumber WhatsAppTemplateButtonBodyType = "phone_number"
 	WhatsAppTemplateButtonBodyTypeQuickReply  WhatsAppTemplateButtonBodyType = "quick_reply"
 	WhatsAppTemplateButtonBodyTypeUrl         WhatsAppTemplateButtonBodyType = "url"
+)
+
+// Defines values for WidgetSettingsBodyCallsVoice.
+const (
+	WidgetSettingsBodyCallsVoiceBright WidgetSettingsBodyCallsVoice = "bright"
+	WidgetSettingsBodyCallsVoiceCalm   WidgetSettingsBodyCallsVoice = "calm"
+	WidgetSettingsBodyCallsVoiceDeep   WidgetSettingsBodyCallsVoice = "deep"
+	WidgetSettingsBodyCallsVoiceWarm   WidgetSettingsBodyCallsVoice = "warm"
 )
 
 // Defines values for WorkflowSimulationHistoryState.
@@ -2260,6 +2283,9 @@ type AIAgentView struct {
 	// Catalog The models that can be picked, as lists keyed by provider such as dimmi or chatgpt. Each entry has the model id, display name and prices.
 	Catalog map[string]*[]CatalogEntry `json:"catalog"`
 
+	// Coverage Which AI features work for the workspace, and on whose key.
+	Coverage *[]AIFeatureCoverage `json:"coverage"`
+
 	// Keys The workspace's provider connections, without their secrets.
 	Keys *[]AIProviderKey `json:"keys"`
 
@@ -2359,6 +2385,18 @@ type AIChatGPTStartRequestBody struct {
 
 // AIChatGPTStartRequestBodyMethod device (the default) for a code typed on OpenAI's page, which needs device login turned on in the person's ChatGPT security settings, or browser for a sign-in whose final address is pasted back.
 type AIChatGPTStartRequestBodyMethod string
+
+// AIFeatureCoverage defines model for AIFeatureCoverage.
+type AIFeatureCoverage struct {
+	// Feature The feature: answers, search, images, voice, music, video or calls.
+	Feature string `json:"feature"`
+
+	// KeyId Id of the workspace's own connection that does it. Null when the built-in models do, or when nothing does.
+	KeyId *string `json:"key_id"`
+
+	// On True when a key turns the feature on.
+	On bool `json:"on"`
+}
 
 // AIImportAgentSimulationBody defines model for AIImportAgentSimulationBody.
 type AIImportAgentSimulationBody struct {
@@ -3100,6 +3138,15 @@ type AllowedAddressBody struct {
 	Label string `json:"label"`
 }
 
+// AppSignIn defines model for AppSignIn.
+type AppSignIn struct {
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// RedirectTo The address that takes the person back to the mobile app, with a code the app trades for its sign-in.
+	RedirectTo string `json:"redirect_to"`
+}
+
 // Appearance defines model for Appearance.
 type Appearance struct {
 	Background Background `json:"background"`
@@ -3157,7 +3204,8 @@ type Article struct {
 	CreatedAt time.Time `json:"created_at"`
 
 	// Description Short summary of the article. Null when none was written.
-	Description *string `json:"description"`
+	Description *string   `json:"description"`
+	FactCheck   FactCheck `json:"fact_check"`
 
 	// HasUnpublishedChanges True when the article is published and its working copy has edits that are not live yet.
 	HasUnpublishedChanges bool `json:"has_unpublished_changes"`
@@ -3176,6 +3224,7 @@ type Article struct {
 
 	// PublishedAt When the article was published. Null when it never was.
 	PublishedAt *time.Time `json:"published_at"`
+	Seo         ArticleSEO `json:"seo"`
 
 	// Slug The article's part of its web address: up to 120 lowercase letters, digits and hyphens, such as reset-your-password.
 	Slug string `json:"slug"`
@@ -3211,7 +3260,8 @@ type ArticleBody struct {
 	CollectionId *string `json:"collection_id,omitempty"`
 
 	// Description The description of the article, at most 300 characters.
-	Description *string `json:"description,omitempty"`
+	Description *string         `json:"description,omitempty"`
+	Seo         *ArticleSEOBody `json:"seo,omitempty"`
 
 	// Slug Lowercase letters, digits and single dashes; made from the title when left out.
 	Slug *string `json:"slug,omitempty"`
@@ -3225,6 +3275,55 @@ type ArticleBody struct {
 
 // ArticleBodyVisibility public (default) can be shown to readers; agent_only is never shown publicly and only teaches the AI agent.
 type ArticleBodyVisibility string
+
+// ArticleCapture defines model for ArticleCapture.
+type ArticleCapture struct {
+	// CanRetake Whether the picture can be taken again; false once its product is disconnected.
+	CanRetake bool `json:"can_retake"`
+
+	// CreatedAt When it was created, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	CreatedAt time.Time `json:"created_at"`
+	Crop      Crop      `json:"crop"`
+
+	// Description What the picture was taken to show, in plain words.
+	Description string `json:"description"`
+
+	// Elements Where the page's buttons, fields and texts are in the picture, for placing marks on them.
+	Elements *[]Crop `json:"elements"`
+
+	// Height The clean picture's height in CSS pixels.
+	Height float32 `json:"height"`
+
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Marks The marks drawn on the picture, placed in the clean picture's own size.
+	Marks *[]Mark `json:"marks"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// PageTitle The title of the product's page when the picture was taken.
+	PageTitle string `json:"page_title"`
+
+	// Path Where readers load the newest picture from, marks included.
+	Path string `json:"path"`
+
+	// Paths Every address the picture has had, oldest first.
+	Paths *[]string `json:"paths"`
+
+	// Status How taking it went: pending, ready or failed.
+	Status string `json:"status"`
+
+	// TakenAt When the picture was taken; null until it was.
+	TakenAt *time.Time `json:"taken_at"`
+
+	// UpdatedAt When it last changed, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	UpdatedAt time.Time `json:"updated_at"`
+
+	// Width The clean picture's width in CSS pixels.
+	Width float32 `json:"width"`
+}
 
 // ArticleFeedNote defines model for ArticleFeedNote.
 type ArticleFeedNote struct {
@@ -3252,6 +3351,30 @@ type ArticleFeedback struct {
 
 	// Unhelpful How many readers said the article did not help.
 	Unhelpful int64 `json:"unhelpful"`
+}
+
+// ArticleSEO defines model for ArticleSEO.
+type ArticleSEO struct {
+	// ImageUrl Picture shown when the article's link is shared: an https address, or the path of a picture uploaded to the help center. Null when dimmi draws one from the title and logo.
+	ImageUrl *string `json:"image_url"`
+
+	// Noindex True when search engines are asked to skip the article, in every language. Readers still find it in the help center.
+	Noindex bool `json:"noindex"`
+
+	// Title Title search engines show instead of the article's own. Null when none was written. Translations do not use it.
+	Title *string `json:"title"`
+}
+
+// ArticleSEOBody defines model for ArticleSEOBody.
+type ArticleSEOBody struct {
+	// ImageUrl Picture shown when the article's link is shared: an https address, best at 1200 by 630 pixels. An empty text goes back to the one dimmi draws from the title, logo and brand color.
+	ImageUrl *string `json:"image_url,omitempty"`
+
+	// Noindex true asks search engines to skip the article in every language and takes it out of the sitemap; readers still find it in the help center. false lets them list it again.
+	Noindex *bool `json:"noindex,omitempty"`
+
+	// Title Title for search results instead of the article's own, at most 150 characters, such as "Reset your Acme password in 2 minutes". An empty text goes back to the article's title.
+	Title *string `json:"title,omitempty"`
 }
 
 // ArticleTranslation defines model for ArticleTranslation.
@@ -3321,6 +3444,45 @@ type ArticleVersion struct {
 
 	// Title The article's title as it was in this version.
 	Title string `json:"title"`
+}
+
+// ArticleVideo defines model for ArticleVideo.
+type ArticleVideo struct {
+	// CanRemake Whether the video can be recorded again; false once its product is disconnected.
+	CanRemake bool `json:"can_remake"`
+
+	// CreatedAt When it was created, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	CreatedAt time.Time `json:"created_at"`
+
+	// Failure Why the last recording did not work; null when it did.
+	Failure *string `json:"failure"`
+
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Kind What kind of video it is: guide, launch, walkthrough, explainer, comparison, overview or teaser.
+	Kind string `json:"kind"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Path Where readers load the newest video from; empty before there is one.
+	Path string `json:"path"`
+
+	// Paths Every address the video has had, oldest first.
+	Paths *[]string `json:"paths"`
+
+	// Seconds How long the video is.
+	Seconds float32 `json:"seconds"`
+
+	// Status Where the making of it is: rehearsing, waiting, recording, writing, speaking, rendering, ready or failed.
+	Status string `json:"status"`
+
+	// Title What the video is called in its article.
+	Title string `json:"title"`
+
+	// UpdatedAt When it last changed, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 // AskOperatorRequestBody defines model for AskOperatorRequestBody.
@@ -3749,7 +3911,7 @@ type AuthConfig struct {
 	// ApiVersion The version of the API this server speaks.
 	ApiVersion string `json:"api_version"`
 
-	// Capabilities Optional sign-in features this server serves: magic_link and email_code while mailed sign-in is on, otherwise empty.
+	// Capabilities Optional sign-in features this server serves: app_sign_in when dimmi's mobile app can sign in, and magic_link and email_code while mailed sign-in is on.
 	Capabilities *[]string `json:"capabilities"`
 	Captcha      Captcha   `json:"captcha"`
 
@@ -4039,7 +4201,7 @@ type BillingLine struct {
 	// Description What the line is for, such as AI conversations, 101–500.
 	Description string `json:"description"`
 
-	// Kind What the line counts: conversations_ai, conversations_human, free_conversations, credits, free_credits, email or carried.
+	// Kind What the line counts: conversations_ai, conversations_human, free_conversations, credits, free_credits, videos, email, voice_calls or carried.
 	Kind string `json:"kind"`
 
 	// Quantity How many units the line prices.
@@ -5302,6 +5464,31 @@ type CollectionArticle struct {
 	Meta  CollectionArticleMetaStruct `json:"meta"`
 }
 
+// CollectionArticleCapture defines model for CollectionArticleCapture.
+type CollectionArticleCapture struct {
+	// Data The items of this page, as a list; empty when nothing matches.
+	Data *[]ArticleCapture `json:"data"`
+
+	// Links Addresses of related pages by name, such as next; left out when there are none.
+	Links *map[string]string                 `json:"links,omitempty"`
+	Meta  CollectionArticleCaptureMetaStruct `json:"meta"`
+}
+
+// CollectionArticleCaptureMetaStruct defines model for CollectionArticleCaptureMetaStruct.
+type CollectionArticleCaptureMetaStruct struct {
+	// NextCursor Send it as cursor to read the next page; null on the last page.
+	NextCursor *string `json:"next_cursor"`
+
+	// PerPage How many items a page holds at most, such as 25.
+	PerPage int64 `json:"per_page"`
+
+	// PrevCursor Send it as cursor to read the page before; null on the first page.
+	PrevCursor *string `json:"prev_cursor"`
+
+	// Total How many items match in all; left out when the list does not count them.
+	Total *int64 `json:"total,omitempty"`
+}
+
 // CollectionArticleMetaStruct defines model for CollectionArticleMetaStruct.
 type CollectionArticleMetaStruct struct {
 	// NextCursor Send it as cursor to read the next page; null on the last page.
@@ -5354,6 +5541,31 @@ type CollectionArticleVersion struct {
 
 // CollectionArticleVersionMetaStruct defines model for CollectionArticleVersionMetaStruct.
 type CollectionArticleVersionMetaStruct struct {
+	// NextCursor Send it as cursor to read the next page; null on the last page.
+	NextCursor *string `json:"next_cursor"`
+
+	// PerPage How many items a page holds at most, such as 25.
+	PerPage int64 `json:"per_page"`
+
+	// PrevCursor Send it as cursor to read the page before; null on the first page.
+	PrevCursor *string `json:"prev_cursor"`
+
+	// Total How many items match in all; left out when the list does not count them.
+	Total *int64 `json:"total,omitempty"`
+}
+
+// CollectionArticleVideo defines model for CollectionArticleVideo.
+type CollectionArticleVideo struct {
+	// Data The items of this page, as a list; empty when nothing matches.
+	Data *[]ArticleVideo `json:"data"`
+
+	// Links Addresses of related pages by name, such as next; left out when there are none.
+	Links *map[string]string               `json:"links,omitempty"`
+	Meta  CollectionArticleVideoMetaStruct `json:"meta"`
+}
+
+// CollectionArticleVideoMetaStruct defines model for CollectionArticleVideoMetaStruct.
+type CollectionArticleVideoMetaStruct struct {
 	// NextCursor Send it as cursor to read the next page; null on the last page.
 	NextCursor *string `json:"next_cursor"`
 
@@ -7924,6 +8136,31 @@ type CollectionTranslationStateMetaStruct struct {
 	Total *int64 `json:"total,omitempty"`
 }
 
+// CollectionVideoPreference defines model for CollectionVideoPreference.
+type CollectionVideoPreference struct {
+	// Data The items of this page, as a list; empty when nothing matches.
+	Data *[]VideoPreference `json:"data"`
+
+	// Links Addresses of related pages by name, such as next; left out when there are none.
+	Links *map[string]string                  `json:"links,omitempty"`
+	Meta  CollectionVideoPreferenceMetaStruct `json:"meta"`
+}
+
+// CollectionVideoPreferenceMetaStruct defines model for CollectionVideoPreferenceMetaStruct.
+type CollectionVideoPreferenceMetaStruct struct {
+	// NextCursor Send it as cursor to read the next page; null on the last page.
+	NextCursor *string `json:"next_cursor"`
+
+	// PerPage How many items a page holds at most, such as 25.
+	PerPage int64 `json:"per_page"`
+
+	// PrevCursor Send it as cursor to read the page before; null on the first page.
+	PrevCursor *string `json:"prev_cursor"`
+
+	// Total How many items match in all; left out when the list does not count them.
+	Total *int64 `json:"total,omitempty"`
+}
+
 // CollectionWebhookDelivery defines model for CollectionWebhookDelivery.
 type CollectionWebhookDelivery struct {
 	// Data The items of this page, as a list; empty when nothing matches.
@@ -8464,6 +8701,9 @@ type ConfigFeatures struct {
 
 	// Attachments True when visitors may attach files to messages.
 	Attachments bool `json:"attachments"`
+
+	// Calls True when visitors may start a voice call with the AI agent.
+	Calls bool `json:"calls"`
 
 	// CollectEmail When the messenger asks a visitor for their email: never, offline (only when the team is away) or always.
 	CollectEmail string           `json:"collect_email"`
@@ -9021,7 +9261,8 @@ type Conversation struct {
 	Object string `json:"object"`
 
 	// Priority How urgent the conversation is: none, low, medium, high or urgent.
-	Priority string `json:"priority"`
+	Priority string    `json:"priority"`
+	SlaClock *SLAClock `json:"sla_clock,omitempty"`
 
 	// SnoozedUntil When a snoozed conversation wakes and reopens. Null unless status is snoozed.
 	SnoozedUntil *time.Time `json:"snoozed_until"`
@@ -9036,8 +9277,9 @@ type Conversation struct {
 	Subject *string `json:"subject"`
 
 	// Tags The tags on the conversation, each with its id and name. Empty when it has none.
-	Tags *[]Tag `json:"tags"`
-	Team Named  `json:"team"`
+	Tags   *[]Tag              `json:"tags"`
+	Team   Named               `json:"team"`
+	Ticket *ConversationTicket `json:"ticket,omitempty"`
 
 	// Unread True when the conversation has something the calling member has not read. Judged for the caller, not for the whole team.
 	Unread bool `json:"unread"`
@@ -9331,6 +9573,24 @@ type ConversationRef struct {
 	Subject *string `json:"subject"`
 }
 
+// ConversationTicket defines model for ConversationTicket.
+type ConversationTicket struct {
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Reference The ticket's number as people write it, such as T-482.
+	Reference string `json:"reference"`
+
+	// StateGroup Where the ticket stands: submitted, in_progress, waiting_customer, waiting_team or resolved.
+	StateGroup string `json:"state_group"`
+
+	// Title The ticket's title.
+	Title string `json:"title"`
+}
+
 // ConversationTicketsOutputBody defines model for ConversationTicketsOutputBody.
 type ConversationTicketsOutputBody struct {
 	Data DataStruct2 `json:"data"`
@@ -9544,6 +9804,21 @@ type CreatedIdentitySecretOutputBody struct {
 type CreatedWebhookEndpointOutputBody struct {
 	Data WebhookEndpoint `json:"data"`
 	Meta MetaStruct1     `json:"meta"`
+}
+
+// Crop defines model for Crop.
+type Crop struct {
+	// Height The height of the part shown, in CSS pixels, at least 80.
+	Height float64 `json:"height"`
+
+	// Width The width of the part shown, in CSS pixels, at least 80.
+	Width float64 `json:"width"`
+
+	// X How far the part shown starts from the picture's left edge, in CSS pixels.
+	X float64 `json:"x"`
+
+	// Y How far the part shown starts from the picture's top edge, in CSS pixels.
+	Y float64 `json:"y"`
 }
 
 // CustomerRating defines model for CustomerRating.
@@ -10411,6 +10686,18 @@ type ExportSelection struct {
 	ViewId *string `json:"view_id,omitempty"`
 }
 
+// FactCheck defines model for FactCheck.
+type FactCheck struct {
+	// CheckedAt When Operator last checked the article's facts.
+	CheckedAt time.Time `json:"checked_at"`
+
+	// Outdated True when the article's text changed since the check.
+	Outdated bool `json:"outdated"`
+
+	// Result What came of the check: right (every fact it could check holds), wrong (at least one did not, and a fix was suggested) or unsure (it could check none).
+	Result string `json:"result"`
+}
+
 // Factor defines model for Factor.
 type Factor struct {
 	// Name The second factor's display name: Authenticator app, Passkey or Recovery codes.
@@ -10757,13 +11044,16 @@ type HelpCenter struct {
 	// Subdomain The part of the address picked for this help center: 3 to 40 lowercase letters, digits and dashes, such as acme.
 	Subdomain string `json:"subdomain"`
 
+	// SubfolderUrl The verified folder of the team's own site the help center answers in, such as https://acme.com/help. Null until one is set up and verified.
+	SubfolderUrl *string `json:"subfolder_url"`
+
 	// ThemeId Id of the theme version the help center's pages wear, starting with thm_. Null for the default theme.
 	ThemeId *string `json:"theme_id"`
 
 	// UpdatedAt When it last changed, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
 	UpdatedAt time.Time `json:"updated_at"`
 
-	// Url The full public address readers open, on the verified custom domain once there is one.
+	// Url The full public address readers open: the verified folder of the team's site, else the verified custom domain, else the help center's own address.
 	Url string `json:"url"`
 }
 
@@ -10981,6 +11271,50 @@ type HelpCenterSettingsBodyChangelogUndoMinutes int64
 
 // HelpCenterSettingsBodyUntranslatedArticles What readers of another language see of an article not translated into it: original shows it in the default language, hide leaves it out.
 type HelpCenterSettingsBodyUntranslatedArticles string
+
+// HelpCenterSubfolder defines model for HelpCenterSubfolder.
+type HelpCenterSubfolder struct {
+	// CreatedAt When it was created, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	CreatedAt time.Time `json:"created_at"`
+
+	// FailureReason Why the last check did not reach the help center, in words. Null when it did.
+	FailureReason *string `json:"failure_reason"`
+
+	// ForwardTo The address the team's site must forward the folder to, keeping the rest of the path, such as https://acme.dimmi.help/help.
+	ForwardTo string `json:"forward_to"`
+
+	// HelpCenterId Id of the help center this folder belongs to, starting with hc_. Send it wherever a help center is asked for.
+	HelpCenterId string `json:"help_center_id"`
+
+	// Hostname The host of the team's site, such as acme.com.
+	Hostname string `json:"hostname"`
+
+	// LastCheckedAt When the folder was last opened through the site. Null before the first check.
+	LastCheckedAt *time.Time `json:"last_checked_at"`
+
+	// NextCheckAt When the folder will be checked again. Null when no further check is planned, as after checks gave up.
+	NextCheckAt *time.Time `json:"next_check_at"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Path The folder on the team's site, such as /help.
+	Path string `json:"path"`
+
+	// Status Where the check stands: pending, verified or failed. Links name the folder only once verified.
+	Status string `json:"status"`
+
+	// Url The address readers use, such as https://acme.com/help.
+	Url string `json:"url"`
+
+	// VerifiedAt When the folder passed its check. Null until it is verified.
+	VerifiedAt *time.Time `json:"verified_at"`
+}
+
+// HelpCenterSubfolderOutputBody defines model for HelpCenterSubfolderOutputBody.
+type HelpCenterSubfolderOutputBody struct {
+	Data HelpCenterSubfolder `json:"data"`
+}
 
 // HelpCenterTheme defines model for HelpCenterTheme.
 type HelpCenterTheme struct {
@@ -12689,6 +13023,40 @@ type Mapping struct {
 	Field string `json:"field"`
 }
 
+// Mark defines model for Mark.
+type Mark struct {
+	At *Spot `json:"at,omitempty"`
+
+	// Color The mark's color: red, orange, green, blue or black. Red when left out.
+	Color *string `json:"color,omitempty"`
+	From  *Spot   `json:"from,omitempty"`
+
+	// Height The height of what the mark is about, in CSS pixels.
+	Height float64 `json:"height"`
+
+	// Kind What is drawn: box, arrow, number, blur or text.
+	Kind string `json:"kind"`
+
+	// Number What a number mark shows, from 1 to 99. Left out for other kinds.
+	Number *int64 `json:"number,omitempty"`
+
+	// Size How large the mark is drawn: small, medium or large. Medium when left out.
+	Size *string `json:"size,omitempty"`
+
+	// Text What a text label says, up to 60 characters. Left out for other kinds.
+	Text *string `json:"text,omitempty"`
+	To   *Spot   `json:"to,omitempty"`
+
+	// Width The width of what the mark is about, in CSS pixels.
+	Width float64 `json:"width"`
+
+	// X How far what the mark is about is from the picture's left edge, in CSS pixels.
+	X float64 `json:"x"`
+
+	// Y How far what the mark is about is from the picture's top edge, in CSS pixels.
+	Y float64 `json:"y"`
+}
+
 // Me defines model for Me.
 type Me struct {
 	Auth Auth `json:"auth"`
@@ -13512,7 +13880,7 @@ type Notification struct {
 	// Title Headline of the notification.
 	Title string `json:"title"`
 
-	// Trigger What the notification is about: new_conversation, conversation_assigned, customer_replied, mentioned, ai_handoff_requested, ai_action_approval_requested, snooze_expired, team_joined or operator_routine_finished.
+	// Trigger What the notification is about: new_conversation, conversation_assigned, customer_replied, mentioned, ai_handoff_requested, ai_action_approval_requested, snooze_expired, sla_due_soon, team_joined or operator_routine_finished.
 	Trigger string `json:"trigger"`
 
 	// UpdatedAt When it last changed, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
@@ -14087,6 +14455,9 @@ type OperatorOperation struct {
 	// ProcedureId Id of the procedure the operation changes (starts with prc_). Left out for other kinds.
 	ProcedureId *string `json:"procedure_id,omitempty"`
 
+	// Proof Lines that show an article's fix is right, copied word for word from what Operator read. Left out when none was given.
+	Proof *[]OperatorProof `json:"proof"`
+
 	// SeriesId Id of the series whose working copy the operation changes (starts with srs_). Left out for other kinds.
 	SeriesId *string `json:"series_id,omitempty"`
 
@@ -14101,6 +14472,15 @@ type OperatorOperation struct {
 
 	// WorkflowId Id of the workflow whose working copy the operation changes (starts with wf_). Left out for other kinds.
 	WorkflowId *string `json:"workflow_id,omitempty"`
+}
+
+// OperatorProof defines model for OperatorProof.
+type OperatorProof struct {
+	// Quote The line that shows the fix is right, word for word.
+	Quote string `json:"quote"`
+
+	// Source Where the line stands, such as a file of your code, another article or your product.
+	Source string `json:"source"`
 }
 
 // OperatorRecentSuggestion defines model for OperatorRecentSuggestion.
@@ -14269,6 +14649,12 @@ type OperatorRoutineGitHubScope struct {
 
 	// Repositories The repositories it reads. Empty when none are named.
 	Repositories *[]string `json:"repositories"`
+
+	// RunOnMerge True when it also runs about 10 minutes after a pull request merges into these repositories, on top of its schedule.
+	RunOnMerge bool `json:"run_on_merge"`
+
+	// UnwatchedRepositories The repositories whose merges cannot start it, because the GitHub account is not an admin of them; its schedule still reads them. Empty for none.
+	UnwatchedRepositories *[]string `json:"unwatched_repositories"`
 }
 
 // OperatorRoutineGitHubScopeInput defines model for OperatorRoutineGitHubScopeInput.
@@ -14284,6 +14670,9 @@ type OperatorRoutineGitHubScopeInput struct {
 
 	// Repositories The only repositories the routine may read, as a list of 1 to 20 names written owner/repo, such as ["acme/app"].
 	Repositories *[]string `json:"repositories"`
+
+	// RunOnMerge Send true to also run the routine about 10 minutes after a pull request merges into its repositories; the schedule keeps running. The GitHub account must be an admin of each repository. False by default, such as true.
+	RunOnMerge *bool `json:"run_on_merge,omitempty"`
 }
 
 // OperatorRoutineRun defines model for OperatorRoutineRun.
@@ -14320,6 +14709,9 @@ type OperatorRoutineRun struct {
 
 	// Object The kind of record this is, the same for every record of its kind, such as article.
 	Object string `json:"object"`
+
+	// OnMerge True when a merged pull request started it. Its trigger is then scheduled.
+	OnMerge bool `json:"on_merge"`
 
 	// Outcome How it ended: findings (it suggested changes), noop (nothing to change), failed or skipped. Null until it ends.
 	Outcome *string                `json:"outcome"`
@@ -14436,6 +14828,9 @@ type OperatorSettings struct {
 
 	// BriefOnOpen True when Operator writes a brief of a conversation when a teammate opens it.
 	BriefOnOpen bool `json:"brief_on_open"`
+
+	// DraftOnOpen True when Operator drafts a reply in the mobile app when a teammate opens a conversation that waits for one.
+	DraftOnOpen bool `json:"draft_on_open"`
 
 	// Enabled True when Operator is turned on for the workspace.
 	Enabled bool `json:"enabled"`
@@ -14877,7 +15272,7 @@ type PreferenceCellBody struct {
 	// Enabled true turns this trigger on for this channel, false turns it off.
 	Enabled bool `json:"enabled"`
 
-	// Trigger Event the setting is for: new_conversation, conversation_assigned, customer_replied, mentioned, ai_handoff_requested, ai_action_approval_requested, snooze_expired, team_joined or operator_routine_finished.
+	// Trigger Event the setting is for: new_conversation, conversation_assigned, customer_replied, mentioned, ai_handoff_requested, ai_action_approval_requested, snooze_expired, sla_due_soon, team_joined or operator_routine_finished.
 	Trigger string `json:"trigger"`
 }
 
@@ -15250,6 +15645,97 @@ type ProcedureVersion struct {
 	Version int32 `json:"version"`
 }
 
+// ProductConnection defines model for ProductConnection.
+type ProductConnection struct {
+	// Address Where the product opens in a browser.
+	Address string `json:"address"`
+
+	// AllowChanges Whether Operator may fill in forms and save in the test account.
+	AllowChanges bool `json:"allow_changes"`
+
+	// CreatedAt When it was created, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	CreatedAt time.Time `json:"created_at"`
+
+	// HasPassword Whether a password is stored. The password itself is never returned.
+	HasPassword bool `json:"has_password"`
+
+	// Hosts Other hosts the product needs, besides those of its addresses.
+	Hosts *[]string `json:"hosts"`
+
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Instructions The admin's notes on signing in or getting around.
+	Instructions string `json:"instructions"`
+
+	// LastError Why the last sign-in failed; null once one works.
+	LastError *string `json:"last_error"`
+
+	// LastErrorAt When the last sign-in failed; null when none has.
+	LastErrorAt *time.Time `json:"last_error_at"`
+
+	// Name What teammates call the product.
+	Name string `json:"name"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// SignInAddress The sign-in page, when address does not lead there; otherwise null.
+	SignInAddress *string `json:"sign_in_address"`
+
+	// SignedInAt When Operator last signed in; null before the first time.
+	SignedInAt *time.Time `json:"signed_in_at"`
+
+	// UpdatedAt When it last changed, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	UpdatedAt time.Time `json:"updated_at"`
+
+	// Username The email or username of the test account; null when it has none.
+	Username *string `json:"username"`
+}
+
+// ProductConnectionBody defines model for ProductConnectionBody.
+type ProductConnectionBody struct {
+	// Address Where the product opens in a browser, such as https://app.example.com.
+	Address *string `json:"address,omitempty"`
+
+	// AllowChanges Whether Operator may fill in forms and save in the test account. Off by default.
+	AllowChanges *bool `json:"allow_changes,omitempty"`
+
+	// AuthenticatorKey The setup key for the test account's six-digit codes. It is never returned; empty clears it.
+	AuthenticatorKey *string `json:"authenticator_key,omitempty"`
+
+	// Hosts Other hosts the product needs, such as login.example.com, at most 20.
+	Hosts *[]string `json:"hosts,omitempty"`
+
+	// Instructions Notes on signing in or getting around, up to 2000 characters.
+	Instructions *string `json:"instructions,omitempty"`
+
+	// Name What teammates call the product, up to 60 characters.
+	Name *string `json:"name,omitempty"`
+
+	// Password The test account's password. It is stored encrypted and never returned; empty clears it.
+	Password *string `json:"password,omitempty"`
+
+	// SignInAddress The sign-in page, when address does not lead there. Empty clears it.
+	SignInAddress *string `json:"sign_in_address,omitempty"`
+
+	// Username The email or username of the test account. Empty clears it.
+	Username *string `json:"username,omitempty"`
+}
+
+// ProductConnectionsOutputBody defines model for ProductConnectionsOutputBody.
+type ProductConnectionsOutputBody struct {
+	// BrowserAvailable Whether this server has a browser to visit products with.
+	BrowserAvailable bool `json:"browser_available"`
+
+	// Data The connected products.
+	Data *[]ProductConnection `json:"data"`
+
+	// Links Optional URLs for this list. Left out when there are none.
+	Links *map[string]string `json:"links,omitempty"`
+	Meta  MetaStruct         `json:"meta"`
+}
+
 // Provider defines model for Provider.
 type Provider struct {
 	// Key The sign-in provider's key, such as google; it is the name used in its sign-in address.
@@ -15275,6 +15761,9 @@ type ProviderDescriptor struct {
 
 	// DocsUrl Where to get a key for the provider. Empty when there is no such page.
 	DocsUrl string `json:"docs_url"`
+
+	// Features What a key of this provider turns on here: answers, search, images, voice, music, video or calls.
+	Features *[]string `json:"features"`
 
 	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
 	Id string `json:"id"`
@@ -15335,6 +15824,9 @@ type PushConfig struct {
 	// KeyId Id naming the server's push key now in use, the one new subscriptions are made with.
 	KeyId string `json:"key_id"`
 
+	// PhoneRelayUrl Where dimmi's mobile app registers its phone for push. The relay passes on what this server encrypts for the phone.
+	PhoneRelayUrl string `json:"phone_relay_url"`
+
 	// VapidPublicKey The server's public VAPID key a browser subscribes to push with.
 	VapidPublicKey string `json:"vapid_public_key"`
 }
@@ -15368,7 +15860,7 @@ type PushSubscription struct {
 	// Object The kind of record this is, the same for every record of its kind, such as article.
 	Object string `json:"object"`
 
-	// Platform Which push service the device uses: apple, google, mozilla, microsoft or other.
+	// Platform Which push service the device uses: apple, google, mozilla, microsoft, dimmi for a phone with the mobile app, or other.
 	Platform string `json:"platform"`
 }
 
@@ -15744,6 +16236,18 @@ type ReportMetric struct {
 // ReportMetricUnit What value measures: count, percent, seconds, micros (millionths of a dollar) or score.
 type ReportMetricUnit string
 
+// ReportOperatorMessageRequestBody defines model for ReportOperatorMessageRequestBody.
+type ReportOperatorMessageRequestBody struct {
+	// Details What is wrong with the answer, in the person's words, up to 2000 characters.
+	Details *string `json:"details,omitempty"`
+
+	// Reason offensive, wrong (or made up), private (shows private information) or other.
+	Reason ReportOperatorMessageRequestBodyReason `json:"reason"`
+}
+
+// ReportOperatorMessageRequestBodyReason offensive, wrong (or made up), private (shows private information) or other.
+type ReportOperatorMessageRequestBodyReason string
+
 // ReportPoint defines model for ReportPoint.
 type ReportPoint struct {
 	// X Where the point sits: a day such as 2026-01-31, a two-digit hour such as 09, or a group's name, depending on the chart's axis.
@@ -15936,9 +16440,19 @@ type ResourceAiUsage struct {
 	Data AiUsage `json:"data"`
 }
 
+// ResourceAppSignIn defines model for ResourceAppSignIn.
+type ResourceAppSignIn struct {
+	Data AppSignIn `json:"data"`
+}
+
 // ResourceArticle defines model for ResourceArticle.
 type ResourceArticle struct {
 	Data Article `json:"data"`
+}
+
+// ResourceArticleCapture defines model for ResourceArticleCapture.
+type ResourceArticleCapture struct {
+	Data ArticleCapture `json:"data"`
 }
 
 // ResourceArticleFeedback defines model for ResourceArticleFeedback.
@@ -15949,6 +16463,11 @@ type ResourceArticleFeedback struct {
 // ResourceArticleTranslation defines model for ResourceArticleTranslation.
 type ResourceArticleTranslation struct {
 	Data ArticleTranslation `json:"data"`
+}
+
+// ResourceArticleVideo defines model for ResourceArticleVideo.
+type ResourceArticleVideo struct {
+	Data ArticleVideo `json:"data"`
 }
 
 // ResourceAssignmentStatus defines model for ResourceAssignmentStatus.
@@ -16640,6 +17159,11 @@ type ResourceProcedureVersion struct {
 	Data ProcedureVersion `json:"data"`
 }
 
+// ResourceProductConnection defines model for ResourceProductConnection.
+type ResourceProductConnection struct {
+	Data ProductConnection `json:"data"`
+}
+
 // ResourcePushConfig defines model for ResourcePushConfig.
 type ResourcePushConfig struct {
 	Data PushConfig `json:"data"`
@@ -16883,6 +17407,16 @@ type ResourceTypingIndicator struct {
 // ResourceUser defines model for ResourceUser.
 type ResourceUser struct {
 	Data User `json:"data"`
+}
+
+// ResourceVideoPreference defines model for ResourceVideoPreference.
+type ResourceVideoPreference struct {
+	Data VideoPreference `json:"data"`
+}
+
+// ResourceVoiceCall defines model for ResourceVoiceCall.
+type ResourceVoiceCall struct {
+	Data VoiceCall `json:"data"`
 }
 
 // ResourceWebhookDeliveryDetail defines model for ResourceWebhookDeliveryDetail.
@@ -19078,6 +19612,15 @@ type SocialSignupConfig struct {
 	GraphVersion string `json:"graph_version"`
 }
 
+// Spot defines model for Spot.
+type Spot struct {
+	// X How far the point is from the picture's left edge, in CSS pixels.
+	X float64 `json:"x"`
+
+	// Y How far the point is from the picture's top edge, in CSS pixels.
+	Y float64 `json:"y"`
+}
+
 // StartAnswer defines model for StartAnswer.
 type StartAnswer struct {
 	// ExpiresAt When this sign-in attempt stops being valid.
@@ -19131,6 +19674,15 @@ type StoreAIAttributeRequestBody struct {
 
 // StoreAIAttributeRequestBodyDataType text, number, date, boolean or choice.
 type StoreAIAttributeRequestBodyDataType string
+
+// StoreAppSignInRequestBody defines model for StoreAppSignInRequestBody.
+type StoreAppSignInRequestBody struct {
+	// Challenge The SHA-256 of a secret only the app knows, in base64url, 43 characters.
+	Challenge string `json:"challenge"`
+
+	// State A value the app made and checks when the browser returns, up to 128 characters.
+	State string `json:"state"`
+}
 
 // StoreArticleEditSuggestionRequestBody defines model for StoreArticleEditSuggestionRequestBody.
 type StoreArticleEditSuggestionRequestBody struct {
@@ -19546,6 +20098,12 @@ type StoreHelpCenterRequestBody struct {
 	Subdomain *string `json:"subdomain,omitempty"`
 }
 
+// StoreHelpCenterSubfolderRequestBody defines model for StoreHelpCenterSubfolderRequestBody.
+type StoreHelpCenterSubfolderRequestBody struct {
+	// Url The folder's address on the team's site, such as https://example.com/help.
+	Url string `json:"url"`
+}
+
 // StoreIdentitySecretBody defines model for StoreIdentitySecretBody.
 type StoreIdentitySecretBody struct {
 	// Algorithm HS256 (a shared secret dimmi makes), or RS256, ES256 or EdDSA with a public key.
@@ -19601,6 +20159,9 @@ type StoreMagicLinkRequestBody struct {
 
 	// Name The person's name, up to 80 characters, used for the new account when the address has none yet.
 	Name *string `json:"name,omitempty"`
+
+	// SignInOnly True mails only an address that already has an account, and needs no captcha. For apps that can't show a captcha.
+	SignInOnly *bool `json:"sign_in_only,omitempty"`
 }
 
 // StoreMembershipRequestBody defines model for StoreMembershipRequestBody.
@@ -19736,7 +20297,7 @@ type StoreOperatorRoutineRequestBody struct {
 	RunAt *time.Time                 `json:"run_at,omitempty"`
 	Scope *OperatorRoutineScopeInput `json:"scope,omitempty"`
 
-	// TemplateKey The template the new routine starts from; fields you leave out take its values. One of tpl_knowledge_gap_finder, tpl_github_pr_docs_sync, tpl_knowledge_staleness_audit, tpl_qa_procedure_digest, tpl_voice_of_customer, tpl_feature_request_roundup, tpl_unhappy_customer_watch, tpl_waiting_conversations, tpl_ai_handover_review, tpl_simulation_review or tpl_custom. Left out, it is tpl_custom. Such as "tpl_knowledge_gap_finder".
+	// TemplateKey The template the new routine starts from; fields you leave out take its values. One of tpl_knowledge_gap_finder, tpl_github_pr_docs_sync, tpl_knowledge_staleness_audit, tpl_qa_procedure_digest, tpl_voice_of_customer, tpl_feature_request_roundup, tpl_unhappy_customer_watch, tpl_waiting_conversations, tpl_ai_handover_review, tpl_simulation_review, tpl_fact_check or tpl_custom. Left out, it is tpl_custom. Such as "tpl_knowledge_gap_finder".
 	TemplateKey *string `json:"template_key,omitempty"`
 
 	// Timezone An IANA time zone, such as Europe/Lisbon.
@@ -19802,7 +20363,13 @@ type StorePushSubscriptionRequestBody struct {
 	// Endpoint The push service URL from the browser's subscription, up to 2048 characters, such as https://fcm.googleapis.com/fcm/send/abc.
 	Endpoint string       `json:"endpoint"`
 	Keys     PushKeysBody `json:"keys"`
+
+	// Purpose What the subscription is for: notifications, the default, or calls for a phone with the mobile app that rings when a visitor calls.
+	Purpose *StorePushSubscriptionRequestBodyPurpose `json:"purpose,omitempty"`
 }
+
+// StorePushSubscriptionRequestBodyPurpose What the subscription is for: notifications, the default, or calls for a phone with the mobile app that rings when a visitor calls.
+type StorePushSubscriptionRequestBodyPurpose string
 
 // StoreRedactionRuleRequestBody defines model for StoreRedactionRuleRequestBody.
 type StoreRedactionRuleRequestBody struct {
@@ -19919,6 +20486,9 @@ type StoreSeriesRequestBodySubject string
 type StoreSessionRequestBody struct {
 	// Code The code the person typed: the mailed sign-in code for email_code, or the authenticator or recovery code for two_factor, such as 123456.
 	Code *string `json:"code,omitempty"`
+
+	// CodeVerifier Code verifier: text of at most 128 characters.
+	CodeVerifier *string `json:"code_verifier,omitempty"`
 
 	// Credential For two_factor with a passkey, the JSON object the device signed, sent instead of a code. At most 16 KB.
 	Credential interface{} `json:"credential,omitempty"`
@@ -21754,6 +22324,14 @@ type UpdateAIAttributeRequestBody struct {
 // UpdateAIAttributeRequestBodyStatus active to keep reading it, archived to stop.
 type UpdateAIAttributeRequestBodyStatus string
 
+// UpdateArticleCaptureRequestBody defines model for UpdateArticleCaptureRequestBody.
+type UpdateArticleCaptureRequestBody struct {
+	Crop *Crop `json:"crop,omitempty"`
+
+	// Marks Every mark to draw, at most 20, placed in the picture's own size.
+	Marks *[]Mark `json:"marks"`
+}
+
 // UpdateArticleRequestBody defines model for UpdateArticleRequestBody.
 type UpdateArticleRequestBody struct {
 	// BodyMarkdown The full new article in Markdown, at most 256 KB; it replaces the old text entirely.
@@ -21766,7 +22344,8 @@ type UpdateArticleRequestBody struct {
 	Description *string `json:"description,omitempty"`
 
 	// LockVersion The lock_version the article had when you read it. Send it with every save.
-	LockVersion *int32 `json:"lock_version,omitempty"`
+	LockVersion *int32          `json:"lock_version,omitempty"`
+	Seo         *ArticleSEOBody `json:"seo,omitempty"`
 
 	// Slug The part of the address that names it, in lowercase words joined by hyphens, such as refund-policy.
 	Slug *string `json:"slug,omitempty"`
@@ -22524,7 +23103,7 @@ type UpdateNotificationDestinationBody struct {
 
 // UpdateNotificationPreferencesRequestBody defines model for UpdateNotificationPreferencesRequestBody.
 type UpdateNotificationPreferencesRequestBody struct {
-	// Preferences Up to 50 of {trigger, channel, enabled}. Triggers: new_conversation, conversation_assigned, customer_replied, mentioned, ai_handoff_requested, ai_action_approval_requested, snooze_expired, team_joined. Channels: in_app, email, push.
+	// Preferences Up to 50 of {trigger, channel, enabled}. Triggers: new_conversation, conversation_assigned, customer_replied, mentioned, ai_handoff_requested, ai_action_approval_requested, snooze_expired, sla_due_soon, team_joined. Channels: in_app, email, push.
 	Preferences *[]PreferenceCellBody `json:"preferences"`
 }
 
@@ -22627,6 +23206,9 @@ type UpdateOperatorRoutineRequestBody struct {
 type UpdateOperatorSettingsRequestBody struct {
 	// BriefOnOpen true has Operator brief a teammate when they open a conversation.
 	BriefOnOpen *bool `json:"brief_on_open,omitempty"`
+
+	// DraftOnOpen true has Operator draft a reply in the mobile app when a teammate opens a conversation that waits for one.
+	DraftOnOpen *bool `json:"draft_on_open,omitempty"`
 
 	// Enabled true to turn it on, false to turn it off.
 	Enabled *bool `json:"enabled,omitempty"`
@@ -22926,6 +23508,48 @@ type UpdateUserRequestBody struct {
 	Timezone *string `json:"timezone,omitempty"`
 }
 
+// UpdateVideoPreferenceRequestBody defines model for UpdateVideoPreferenceRequestBody.
+type UpdateVideoPreferenceRequestBody struct {
+	// Wishes Everything the workspace wants, in plain words.
+	Wishes string `json:"wishes"`
+}
+
+// UpdateVideoSettingsRequestBody defines model for UpdateVideoSettingsRequestBody.
+type UpdateVideoSettingsRequestBody struct {
+	// Accent The color things are pointed out in, such as #2563eb.
+	Accent *string `json:"accent,omitempty"`
+
+	// Backdrop What is behind the product: soft, sunset, night, paper, brand or none.
+	Backdrop *string `json:"backdrop,omitempty"`
+
+	// CaptionBox The color of the box behind captions, such as #111827, or none for no box.
+	CaptionBox *string `json:"caption_box,omitempty"`
+
+	// CaptionColor The color of the words in captions, such as #ffffff.
+	CaptionColor *string `json:"caption_color,omitempty"`
+
+	// CaptionFont The key of the font captions are written in, such as inter.
+	CaptionFont *string `json:"caption_font,omitempty"`
+
+	// CaptionSize How large captions are: small, medium or large.
+	CaptionSize *string `json:"caption_size,omitempty"`
+
+	// Captions Where captions go: below, box or off.
+	Captions *string `json:"captions,omitempty"`
+
+	// Language The code of the language that is spoken, such as en.
+	Language *string `json:"language,omitempty"`
+
+	// Music A track's key, own for the uploaded file, or empty for none.
+	Music *string `json:"music,omitempty"`
+
+	// Pronunciations Every word of the workspace's own and how it is said, at most 100. Replaces the list.
+	Pronunciations *[]VideoPronunciationInput `json:"pronunciations,omitempty"`
+
+	// Voice The narrator's key, such as ethan.
+	Voice *string `json:"voice,omitempty"`
+}
+
 // UpdateWhatsAppChannelRequestBody defines model for UpdateWhatsAppChannelRequestBody.
 type UpdateWhatsAppChannelRequestBody struct {
 	// InboxId Id of the inbox, starting with inbox_, such as inbox_01jx2m8k4t. Find it with GET /inboxes.
@@ -23075,6 +23699,156 @@ type User struct {
 	TwoFactorEnabled bool `json:"two_factor_enabled"`
 }
 
+// VideoChoice defines model for VideoChoice.
+type VideoChoice struct {
+	// About A few words on what it is like. Left out when there are none.
+	About *string `json:"about,omitempty"`
+
+	// Key What the setting is set to when it is picked.
+	Key string `json:"key"`
+
+	// Name What it is called.
+	Name string `json:"name"`
+
+	// Sample What a voice says as its sample in this language. Left out for anything but a language.
+	Sample *string `json:"sample,omitempty"`
+}
+
+// VideoOptions defines model for VideoOptions.
+type VideoOptions struct {
+	// Backdrops What can be behind the product, the default first.
+	Backdrops *[]string `json:"backdrops"`
+
+	// CaptionFonts The fonts captions can be written in, the default first.
+	CaptionFonts *[]VideoChoice `json:"caption_fonts"`
+
+	// CaptionSizes How large captions can be, the default first.
+	CaptionSizes *[]string `json:"caption_sizes"`
+
+	// Captions Where captions can go, the default first.
+	Captions *[]string `json:"captions"`
+
+	// Languages The languages narration can be spoken in, the default first.
+	Languages *[]VideoChoice `json:"languages"`
+
+	// Tracks The background tracks that come with dimmi.
+	Tracks *[]VideoChoice `json:"tracks"`
+
+	// Voices The voices to pick from, the default first.
+	Voices *[]VideoChoice `json:"voices"`
+}
+
+// VideoPreference defines model for VideoPreference.
+type VideoPreference struct {
+	// Accent The color of highlights for this kind; empty follows the settings.
+	Accent string `json:"accent"`
+
+	// Backdrop What is behind the product for this kind; empty follows the settings.
+	Backdrop string `json:"backdrop"`
+
+	// CaptionBox The color of the box behind captions for this kind, or none; empty follows the settings.
+	CaptionBox string `json:"caption_box"`
+
+	// CaptionColor The color of the words in captions for this kind; empty follows the settings.
+	CaptionColor string `json:"caption_color"`
+
+	// CaptionFont The font of captions for this kind; empty follows the settings.
+	CaptionFont string `json:"caption_font"`
+
+	// CaptionSize How large captions are for this kind; empty follows the settings.
+	CaptionSize string `json:"caption_size"`
+
+	// Captions Where captions go for this kind; empty follows the settings.
+	Captions string `json:"captions"`
+
+	// Kind The kind of video it is for, or every for all of them.
+	Kind string `json:"kind"`
+
+	// Language The language this kind is spoken in; empty follows the settings.
+	Language string `json:"language"`
+
+	// Music The track for this kind, or none; empty follows the settings.
+	Music string `json:"music"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Voice The voice for this kind; empty follows the settings.
+	Voice string `json:"voice"`
+
+	// Wishes What the workspace wants, in the words Operator keeps to.
+	Wishes string `json:"wishes"`
+}
+
+// VideoPronunciation defines model for VideoPronunciation.
+type VideoPronunciation struct {
+	// Say How the word sounds, spelled the way it is read.
+	Say string `json:"say"`
+
+	// Word The word as it is written.
+	Word string `json:"word"`
+}
+
+// VideoPronunciationInput defines model for VideoPronunciationInput.
+type VideoPronunciationInput struct {
+	// Say How the word sounds, spelled the way it is read.
+	Say string `json:"say"`
+
+	// Word The word as it is written.
+	Word string `json:"word"`
+}
+
+// VideoSettings defines model for VideoSettings.
+type VideoSettings struct {
+	// Accent The color of highlights and clicks, such as #2563eb.
+	Accent string `json:"accent"`
+
+	// Backdrop What is behind the product: soft, sunset, night, paper, brand or none.
+	Backdrop string `json:"backdrop"`
+
+	// CaptionBox The color of the box behind captions, such as #111827, or none for no box.
+	CaptionBox string `json:"caption_box"`
+
+	// CaptionColor The color of the words in captions, such as #ffffff.
+	CaptionColor string `json:"caption_color"`
+
+	// CaptionFont The key of the font captions are written in.
+	CaptionFont string `json:"caption_font"`
+
+	// CaptionSize How large captions are: small, medium or large.
+	CaptionSize string `json:"caption_size"`
+
+	// Captions Where captions go: below the product, box for on the video, or off.
+	Captions string `json:"captions"`
+
+	// Language The language narration is spoken in, as a code such as en.
+	Language string `json:"language"`
+
+	// Music The key of the track that plays; own for the uploaded file, empty for none.
+	Music string `json:"music"`
+
+	// MusicName The name of the uploaded file; empty when there is none.
+	MusicName string `json:"music_name"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Pronunciations The words the voice says another way than they are written.
+	Pronunciations *[]VideoPronunciation `json:"pronunciations"`
+
+	// Voice The key of the voice that narrates.
+	Voice string `json:"voice"`
+}
+
+// VideoSettingsOutputBody defines model for VideoSettingsOutputBody.
+type VideoSettingsOutputBody struct {
+	Data    VideoSettings `json:"data"`
+	Options VideoOptions  `json:"options"`
+
+	// VideosAvailable Whether this server has a recorder and a voice to make videos with.
+	VideosAvailable bool `json:"videos_available"`
+}
+
 // ViewPreference defines model for ViewPreference.
 type ViewPreference struct {
 	// Columns The columns the member's table layout of this view shows, in order, at most 40. Left out for the default.
@@ -23124,6 +23898,27 @@ type ViewerPayload struct {
 
 	// Name Name of the teammate currently viewing the conversation.
 	Name string `json:"name"`
+}
+
+// VoiceCall defines model for VoiceCall.
+type VoiceCall struct {
+	// ConversationId Id of the conversation the call goes on in. Null until the visitor says something when the call starts a new one.
+	ConversationId *string `json:"conversation_id"`
+
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Protocol The first WebSocket subprotocol to offer when opening the socket.
+	Protocol string `json:"protocol"`
+
+	// Token Opens the socket once, within a minute. Offer it as the second WebSocket subprotocol, never in the address.
+	Token string `json:"token"`
+
+	// Url The address of the call's WebSocket.
+	Url string `json:"url"`
 }
 
 // Warning defines model for Warning.
@@ -23841,6 +24636,15 @@ type WidgetSettings struct {
 	Audiences interface{} `json:"audiences"`
 	Branding  Branding    `json:"branding"`
 
+	// CallsAvailable True when calls can be turned on: a Google or OpenAI key is set up and calls are not blocked for the workspace.
+	CallsAvailable bool `json:"calls_available"`
+
+	// CallsEnabled True when visitors may start a voice call with the AI agent.
+	CallsEnabled bool `json:"calls_enabled"`
+
+	// CallsVoice How the voice on calls sounds: warm, bright, calm or deep.
+	CallsVoice string `json:"calls_voice"`
+
 	// ChangelogTabEnabled True when the messenger's What's new tab is turned on; it shows only when a help center is linked.
 	ChangelogTabEnabled bool `json:"changelog_tab_enabled"`
 
@@ -23936,6 +24740,12 @@ type WidgetSettingsBody struct {
 	// AttachmentsEnabled Whether visitors may upload files in the messenger. true allows attachments, false refuses uploads. New messengers start with true. Example: false.
 	AttachmentsEnabled *bool `json:"attachments_enabled,omitempty"`
 
+	// CallsEnabled Whether visitors may start a voice call with the AI agent. Off by default. Example: true.
+	CallsEnabled *bool `json:"calls_enabled,omitempty"`
+
+	// CallsVoice How the voice on calls sounds: warm, bright, calm or deep. Such as "calm".
+	CallsVoice *WidgetSettingsBodyCallsVoice `json:"calls_voice,omitempty"`
+
 	// ChangelogTabEnabled Whether the messenger shows a changelog tab. The tab only appears when the messenger also has a help center set (help_center_id). Example: true.
 	ChangelogTabEnabled *bool `json:"changelog_tab_enabled,omitempty"`
 
@@ -23993,6 +24803,9 @@ type WidgetSettingsBody struct {
 	// TextsByLocale Object of the messenger's words per language: language tag to an object with the same keys as texts. null for a language removes all its words; up to 40 languages. Such as {"fr":{"greeting":"Bonjour"},"de":null}.
 	TextsByLocale *map[string]interface{} `json:"texts_by_locale,omitempty"`
 }
+
+// WidgetSettingsBodyCallsVoice How the voice on calls sounds: warm, bright, calm or deep. Such as "calm".
+type WidgetSettingsBodyCallsVoice string
 
 // WidgetSettingsLinks defines model for WidgetSettingsLinks.
 type WidgetSettingsLinks struct {
@@ -24694,6 +25507,18 @@ type AiAgentsVersionsIndexParams struct {
 type AiUsageShowParams struct {
 	// Period The month as YYYY-MM, such as 2026-11. Leave out for the current month.
 	Period *string `form:"period,omitempty" json:"period,omitempty"`
+}
+
+// ArticleCapturesIndexParams defines parameters for ArticleCapturesIndex.
+type ArticleCapturesIndexParams struct {
+	// Paths The pictures' addresses in the article, such as /help-images/1b2c.png.
+	Paths *[]string `form:"paths,omitempty" json:"paths,omitempty"`
+}
+
+// ArticleVideosIndexParams defines parameters for ArticleVideosIndex.
+type ArticleVideosIndexParams struct {
+	// Paths The videos' addresses in the article, such as /help-videos/1b2c.mp4.
+	Paths *[]string `form:"paths,omitempty" json:"paths,omitempty"`
 }
 
 // AttributeDefinitionsIndexParams defines parameters for AttributeDefinitionsIndex.
@@ -26184,6 +27009,21 @@ type UserSecurityEventsIndexParams struct {
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 }
 
+// VideoSettingsMusicStoreMultipartBody defines parameters for VideoSettingsMusicStore.
+type VideoSettingsMusicStoreMultipartBody struct {
+	// Filename filename of the file being uploaded
+	Filename *openapi_types.File `json:"filename,omitempty"`
+
+	// Name general purpose name for multipart form value
+	Name *string `json:"name,omitempty"`
+}
+
+// VideoSettingsVoicesShowParams defines parameters for VideoSettingsVoicesShow.
+type VideoSettingsVoicesShowParams struct {
+	// Language The code of the language it speaks.
+	Language *string `form:"language,omitempty" json:"language,omitempty"`
+}
+
 // WebhookEndpointsDeliveriesIndexParams defines parameters for WebhookEndpointsDeliveriesIndex.
 type WebhookEndpointsDeliveriesIndexParams struct {
 	// Status Only deliveries in this status: pending, retrying, succeeded, failed or canceled.
@@ -26339,6 +27179,12 @@ type AiKeysUpdateJSONRequestBody = AIUpdateKeyRequestBody
 
 // AiSettingsUpdateJSONRequestBody defines body for AiSettingsUpdate for application/json ContentType.
 type AiSettingsUpdateJSONRequestBody = AISettingsBody
+
+// AppSignInsStoreJSONRequestBody defines body for AppSignInsStore for application/json ContentType.
+type AppSignInsStoreJSONRequestBody = StoreAppSignInRequestBody
+
+// ArticleCapturesUpdateJSONRequestBody defines body for ArticleCapturesUpdate for application/json ContentType.
+type ArticleCapturesUpdateJSONRequestBody = UpdateArticleCaptureRequestBody
 
 // ArticlesUpdateJSONRequestBody defines body for ArticlesUpdate for application/json ContentType.
 type ArticlesUpdateJSONRequestBody = UpdateArticleRequestBody
@@ -26685,6 +27531,9 @@ type HelpCentersFeedbackPostsStoreJSONRequestBody = StoreFeedbackPostRequestBody
 // HelpCentersLiveThemeUpdateJSONRequestBody defines body for HelpCentersLiveThemeUpdate for application/json ContentType.
 type HelpCentersLiveThemeUpdateJSONRequestBody = UpdateLiveThemeRequestBody
 
+// HelpCentersSubfolderUpdateJSONRequestBody defines body for HelpCentersSubfolderUpdate for application/json ContentType.
+type HelpCentersSubfolderUpdateJSONRequestBody = StoreHelpCenterSubfolderRequestBody
+
 // HelpCentersThemesStoreMultipartRequestBody defines body for HelpCentersThemesStore for multipart/form-data ContentType.
 type HelpCentersThemesStoreMultipartRequestBody HelpCentersThemesStoreMultipartBody
 
@@ -26862,6 +27711,9 @@ type OperatorThreadsStoreJSONRequestBody = StoreOperatorThreadRequestBody
 // OperatorThreadsMessagesStoreJSONRequestBody defines body for OperatorThreadsMessagesStore for application/json ContentType.
 type OperatorThreadsMessagesStoreJSONRequestBody = AskOperatorRequestBody
 
+// OperatorThreadsMessagesReportsStoreJSONRequestBody defines body for OperatorThreadsMessagesReportsStore for application/json ContentType.
+type OperatorThreadsMessagesReportsStoreJSONRequestBody = ReportOperatorMessageRequestBody
+
 // OrganizationDomainsStoreJSONRequestBody defines body for OrganizationDomainsStore for application/json ContentType.
 type OrganizationDomainsStoreJSONRequestBody = StoreDomainRequestBody
 
@@ -26897,6 +27749,12 @@ type ProceduresTestCasesUpdateJSONRequestBody = TestCaseBody
 
 // ProceduresVersionsRestoreStoreJSONRequestBody defines body for ProceduresVersionsRestoreStore for application/json ContentType.
 type ProceduresVersionsRestoreStoreJSONRequestBody = RestoreProcedureVersionRequestBody
+
+// ProductConnectionsStoreJSONRequestBody defines body for ProductConnectionsStore for application/json ContentType.
+type ProductConnectionsStoreJSONRequestBody = ProductConnectionBody
+
+// ProductConnectionsUpdateJSONRequestBody defines body for ProductConnectionsUpdate for application/json ContentType.
+type ProductConnectionsUpdateJSONRequestBody = ProductConnectionBody
 
 // PushSubscriptionsStoreJSONRequestBody defines body for PushSubscriptionsStore for application/json ContentType.
 type PushSubscriptionsStoreJSONRequestBody = StorePushSubscriptionRequestBody
@@ -27077,6 +27935,15 @@ type UserPasswordUpdateJSONRequestBody = UpdateUserPasswordRequestBody
 
 // UsersStoreJSONRequestBody defines body for UsersStore for application/json ContentType.
 type UsersStoreJSONRequestBody = StoreUserRequestBody
+
+// VideoPreferencesUpdateJSONRequestBody defines body for VideoPreferencesUpdate for application/json ContentType.
+type VideoPreferencesUpdateJSONRequestBody = UpdateVideoPreferenceRequestBody
+
+// VideoSettingsUpdateJSONRequestBody defines body for VideoSettingsUpdate for application/json ContentType.
+type VideoSettingsUpdateJSONRequestBody = UpdateVideoSettingsRequestBody
+
+// VideoSettingsMusicStoreMultipartRequestBody defines body for VideoSettingsMusicStore for multipart/form-data ContentType.
+type VideoSettingsMusicStoreMultipartRequestBody VideoSettingsMusicStoreMultipartBody
 
 // WebhookEndpointsStoreJSONRequestBody defines body for WebhookEndpointsStore for application/json ContentType.
 type WebhookEndpointsStoreJSONRequestBody = WebhookEndpointBody
@@ -27424,6 +28291,34 @@ type ClientInterface interface {
 	// AiUsageShow request
 	AiUsageShow(ctx context.Context, params *AiUsageShowParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AppSignInsStoreWithBody request with any body
+	AppSignInsStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AppSignInsStore(ctx context.Context, body AppSignInsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArticleCapturesIndex request
+	ArticleCapturesIndex(ctx context.Context, params *ArticleCapturesIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArticleCapturesUpdateWithBody request with any body
+	ArticleCapturesUpdateWithBody(ctx context.Context, capture string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ArticleCapturesUpdate(ctx context.Context, capture string, body ArticleCapturesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArticleCapturesOriginalShow request
+	ArticleCapturesOriginalShow(ctx context.Context, capture string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArticleCapturesRetakesStore request
+	ArticleCapturesRetakesStore(ctx context.Context, capture string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArticleVideosIndex request
+	ArticleVideosIndex(ctx context.Context, params *ArticleVideosIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArticleVideosShow request
+	ArticleVideosShow(ctx context.Context, video string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ArticleVideosRecordingsStore request
+	ArticleVideosRecordingsStore(ctx context.Context, video string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ArticlesDestroy request
 	ArticlesDestroy(ctx context.Context, article string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -27663,6 +28558,12 @@ type ClientInterface interface {
 	BroadcastsTestsStoreWithBody(ctx context.Context, broadcast string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	BroadcastsTestsStore(ctx context.Context, broadcast string, body BroadcastsTestsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsAnswersStore request
+	CallsAnswersStore(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// CallsDeclinesStore request
+	CallsDeclinesStore(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ChangelogEntriesDestroy request
 	ChangelogEntriesDestroy(ctx context.Context, entry string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -28558,6 +29459,20 @@ type ClientInterface interface {
 
 	HelpCentersLiveThemeUpdate(ctx context.Context, helpCenter string, body HelpCentersLiveThemeUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// HelpCentersSubfolderDestroy request
+	HelpCentersSubfolderDestroy(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// HelpCentersSubfolderShow request
+	HelpCentersSubfolderShow(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// HelpCentersSubfolderUpdateWithBody request with any body
+	HelpCentersSubfolderUpdateWithBody(ctx context.Context, helpCenter string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	HelpCentersSubfolderUpdate(ctx context.Context, helpCenter string, body HelpCentersSubfolderUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// HelpCentersSubfolderChecksStore request
+	HelpCentersSubfolderChecksStore(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// HelpCentersThemePreviewShow request
 	HelpCentersThemePreviewShow(ctx context.Context, helpCenter string, params *HelpCentersThemePreviewShowParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -29119,6 +30034,11 @@ type ClientInterface interface {
 
 	OperatorThreadsMessagesStore(ctx context.Context, thread string, body OperatorThreadsMessagesStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// OperatorThreadsMessagesReportsStoreWithBody request with any body
+	OperatorThreadsMessagesReportsStoreWithBody(ctx context.Context, thread string, message string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	OperatorThreadsMessagesReportsStore(ctx context.Context, thread string, message string, body OperatorThreadsMessagesReportsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// OperatorUsageShow request
 	OperatorUsageShow(ctx context.Context, params *OperatorUsageShowParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -29223,6 +30143,25 @@ type ClientInterface interface {
 	ProceduresVersionsRestoreStoreWithBody(ctx context.Context, procedure string, version int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	ProceduresVersionsRestoreStore(ctx context.Context, procedure string, version int32, body ProceduresVersionsRestoreStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProductConnectionsIndex request
+	ProductConnectionsIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProductConnectionsStoreWithBody request with any body
+	ProductConnectionsStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ProductConnectionsStore(ctx context.Context, body ProductConnectionsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProductConnectionsDestroy request
+	ProductConnectionsDestroy(ctx context.Context, connection string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProductConnectionsUpdateWithBody request with any body
+	ProductConnectionsUpdateWithBody(ctx context.Context, connection string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	ProductConnectionsUpdate(ctx context.Context, connection string, body ProductConnectionsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ProductConnectionsTestsStore request
+	ProductConnectionsTestsStore(ctx context.Context, connection string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// PushConfigShow request
 	PushConfigShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -29818,6 +30757,34 @@ type ClientInterface interface {
 	UsersStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	UsersStore(ctx context.Context, body UsersStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoPreferencesIndex request
+	VideoPreferencesIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoPreferencesDestroy request
+	VideoPreferencesDestroy(ctx context.Context, kind string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoPreferencesUpdateWithBody request with any body
+	VideoPreferencesUpdateWithBody(ctx context.Context, kind string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	VideoPreferencesUpdate(ctx context.Context, kind string, body VideoPreferencesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoSettingsShow request
+	VideoSettingsShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoSettingsUpdateWithBody request with any body
+	VideoSettingsUpdateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	VideoSettingsUpdate(ctx context.Context, body VideoSettingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoSettingsMusicStoreWithBody request with any body
+	VideoSettingsMusicStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoSettingsMusicShow request
+	VideoSettingsMusicShow(ctx context.Context, track string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoSettingsVoicesShow request
+	VideoSettingsVoicesShow(ctx context.Context, voice string, params *VideoSettingsVoicesShowParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// WebhookDeliveriesShow request
 	WebhookDeliveriesShow(ctx context.Context, delivery string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -30932,6 +31899,126 @@ func (c *Client) AiUsageShow(ctx context.Context, params *AiUsageShowParams, req
 	return c.Client.Do(req)
 }
 
+func (c *Client) AppSignInsStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAppSignInsStoreRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AppSignInsStore(ctx context.Context, body AppSignInsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAppSignInsStoreRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ArticleCapturesIndex(ctx context.Context, params *ArticleCapturesIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArticleCapturesIndexRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ArticleCapturesUpdateWithBody(ctx context.Context, capture string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArticleCapturesUpdateRequestWithBody(c.Server, capture, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ArticleCapturesUpdate(ctx context.Context, capture string, body ArticleCapturesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArticleCapturesUpdateRequest(c.Server, capture, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ArticleCapturesOriginalShow(ctx context.Context, capture string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArticleCapturesOriginalShowRequest(c.Server, capture)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ArticleCapturesRetakesStore(ctx context.Context, capture string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArticleCapturesRetakesStoreRequest(c.Server, capture)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ArticleVideosIndex(ctx context.Context, params *ArticleVideosIndexParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArticleVideosIndexRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ArticleVideosShow(ctx context.Context, video string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArticleVideosShowRequest(c.Server, video)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ArticleVideosRecordingsStore(ctx context.Context, video string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewArticleVideosRecordingsStoreRequest(c.Server, video)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) ArticlesDestroy(ctx context.Context, article string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewArticlesDestroyRequest(c.Server, article)
 	if err != nil {
@@ -31966,6 +33053,30 @@ func (c *Client) BroadcastsTestsStoreWithBody(ctx context.Context, broadcast str
 
 func (c *Client) BroadcastsTestsStore(ctx context.Context, broadcast string, body BroadcastsTestsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewBroadcastsTestsStoreRequest(c.Server, broadcast, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CallsAnswersStore(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsAnswersStoreRequest(c.Server, call)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) CallsDeclinesStore(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCallsDeclinesStoreRequest(c.Server, call)
 	if err != nil {
 		return nil, err
 	}
@@ -35924,6 +37035,66 @@ func (c *Client) HelpCentersLiveThemeUpdate(ctx context.Context, helpCenter stri
 	return c.Client.Do(req)
 }
 
+func (c *Client) HelpCentersSubfolderDestroy(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewHelpCentersSubfolderDestroyRequest(c.Server, helpCenter)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) HelpCentersSubfolderShow(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewHelpCentersSubfolderShowRequest(c.Server, helpCenter)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) HelpCentersSubfolderUpdateWithBody(ctx context.Context, helpCenter string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewHelpCentersSubfolderUpdateRequestWithBody(c.Server, helpCenter, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) HelpCentersSubfolderUpdate(ctx context.Context, helpCenter string, body HelpCentersSubfolderUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewHelpCentersSubfolderUpdateRequest(c.Server, helpCenter, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) HelpCentersSubfolderChecksStore(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewHelpCentersSubfolderChecksStoreRequest(c.Server, helpCenter)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) HelpCentersThemePreviewShow(ctx context.Context, helpCenter string, params *HelpCentersThemePreviewShowParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewHelpCentersThemePreviewShowRequest(c.Server, helpCenter, params)
 	if err != nil {
@@ -38384,6 +39555,30 @@ func (c *Client) OperatorThreadsMessagesStore(ctx context.Context, thread string
 	return c.Client.Do(req)
 }
 
+func (c *Client) OperatorThreadsMessagesReportsStoreWithBody(ctx context.Context, thread string, message string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewOperatorThreadsMessagesReportsStoreRequestWithBody(c.Server, thread, message, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) OperatorThreadsMessagesReportsStore(ctx context.Context, thread string, message string, body OperatorThreadsMessagesReportsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewOperatorThreadsMessagesReportsStoreRequest(c.Server, thread, message, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) OperatorUsageShow(ctx context.Context, params *OperatorUsageShowParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewOperatorUsageShowRequest(c.Server, params)
 	if err != nil {
@@ -38842,6 +40037,90 @@ func (c *Client) ProceduresVersionsRestoreStoreWithBody(ctx context.Context, pro
 
 func (c *Client) ProceduresVersionsRestoreStore(ctx context.Context, procedure string, version int32, body ProceduresVersionsRestoreStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewProceduresVersionsRestoreStoreRequest(c.Server, procedure, version, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductConnectionsIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductConnectionsIndexRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductConnectionsStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductConnectionsStoreRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductConnectionsStore(ctx context.Context, body ProductConnectionsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductConnectionsStoreRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductConnectionsDestroy(ctx context.Context, connection string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductConnectionsDestroyRequest(c.Server, connection)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductConnectionsUpdateWithBody(ctx context.Context, connection string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductConnectionsUpdateRequestWithBody(c.Server, connection, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductConnectionsUpdate(ctx context.Context, connection string, body ProductConnectionsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductConnectionsUpdateRequest(c.Server, connection, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) ProductConnectionsTestsStore(ctx context.Context, connection string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewProductConnectionsTestsStoreRequest(c.Server, connection)
 	if err != nil {
 		return nil, err
 	}
@@ -41458,6 +42737,126 @@ func (c *Client) UsersStoreWithBody(ctx context.Context, contentType string, bod
 
 func (c *Client) UsersStore(ctx context.Context, body UsersStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewUsersStoreRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPreferencesIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPreferencesIndexRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPreferencesDestroy(ctx context.Context, kind string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPreferencesDestroyRequest(c.Server, kind)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPreferencesUpdateWithBody(ctx context.Context, kind string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPreferencesUpdateRequestWithBody(c.Server, kind, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPreferencesUpdate(ctx context.Context, kind string, body VideoPreferencesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPreferencesUpdateRequest(c.Server, kind, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoSettingsShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoSettingsShowRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoSettingsUpdateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoSettingsUpdateRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoSettingsUpdate(ctx context.Context, body VideoSettingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoSettingsUpdateRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoSettingsMusicStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoSettingsMusicStoreRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoSettingsMusicShow(ctx context.Context, track string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoSettingsMusicShowRequest(c.Server, track)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoSettingsVoicesShow(ctx context.Context, voice string, params *VideoSettingsVoicesShowParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoSettingsVoicesShowRequest(c.Server, voice, params)
 	if err != nil {
 		return nil, err
 	}
@@ -44564,6 +45963,327 @@ func NewAiUsageShowRequest(server string, params *AiUsageShowParams) (*http.Requ
 	return req, nil
 }
 
+// NewAppSignInsStoreRequest calls the generic AppSignInsStore builder with application/json body
+func NewAppSignInsStoreRequest(server string, body AppSignInsStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAppSignInsStoreRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewAppSignInsStoreRequestWithBody generates requests for AppSignInsStore with any type of body
+func NewAppSignInsStoreRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/app-sign-ins")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewArticleCapturesIndexRequest generates requests for ArticleCapturesIndex
+func NewArticleCapturesIndexRequest(server string, params *ArticleCapturesIndexParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/article-captures")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Paths != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", false, "paths", runtime.ParamLocationQuery, *params.Paths); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewArticleCapturesUpdateRequest calls the generic ArticleCapturesUpdate builder with application/json body
+func NewArticleCapturesUpdateRequest(server string, capture string, body ArticleCapturesUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewArticleCapturesUpdateRequestWithBody(server, capture, "application/json", bodyReader)
+}
+
+// NewArticleCapturesUpdateRequestWithBody generates requests for ArticleCapturesUpdate with any type of body
+func NewArticleCapturesUpdateRequestWithBody(server string, capture string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "capture", runtime.ParamLocationPath, capture)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/article-captures/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewArticleCapturesOriginalShowRequest generates requests for ArticleCapturesOriginalShow
+func NewArticleCapturesOriginalShowRequest(server string, capture string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "capture", runtime.ParamLocationPath, capture)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/article-captures/%s/original", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewArticleCapturesRetakesStoreRequest generates requests for ArticleCapturesRetakesStore
+func NewArticleCapturesRetakesStoreRequest(server string, capture string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "capture", runtime.ParamLocationPath, capture)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/article-captures/%s/retakes", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewArticleVideosIndexRequest generates requests for ArticleVideosIndex
+func NewArticleVideosIndexRequest(server string, params *ArticleVideosIndexParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/article-videos")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Paths != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", false, "paths", runtime.ParamLocationQuery, *params.Paths); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewArticleVideosShowRequest generates requests for ArticleVideosShow
+func NewArticleVideosShowRequest(server string, video string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "video", runtime.ParamLocationPath, video)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/article-videos/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewArticleVideosRecordingsStoreRequest generates requests for ArticleVideosRecordingsStore
+func NewArticleVideosRecordingsStoreRequest(server string, video string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "video", runtime.ParamLocationPath, video)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/article-videos/%s/recordings", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewArticlesDestroyRequest generates requests for ArticlesDestroy
 func NewArticlesDestroyRequest(server string, article string) (*http.Request, error) {
 	var err error
@@ -47439,6 +49159,74 @@ func NewBroadcastsTestsStoreRequestWithBody(server string, broadcast string, con
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewCallsAnswersStoreRequest generates requests for CallsAnswersStore
+func NewCallsAnswersStoreRequest(server string, call string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "call", runtime.ParamLocationPath, call)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/calls/%s/answers", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewCallsDeclinesStoreRequest generates requests for CallsDeclinesStore
+func NewCallsDeclinesStoreRequest(server string, call string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "call", runtime.ParamLocationPath, call)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/calls/%s/declines", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -58802,6 +60590,155 @@ func NewHelpCentersLiveThemeUpdateRequestWithBody(server string, helpCenter stri
 	return req, nil
 }
 
+// NewHelpCentersSubfolderDestroyRequest generates requests for HelpCentersSubfolderDestroy
+func NewHelpCentersSubfolderDestroyRequest(server string, helpCenter string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "help_center", runtime.ParamLocationPath, helpCenter)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/help-centers/%s/subfolder", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewHelpCentersSubfolderShowRequest generates requests for HelpCentersSubfolderShow
+func NewHelpCentersSubfolderShowRequest(server string, helpCenter string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "help_center", runtime.ParamLocationPath, helpCenter)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/help-centers/%s/subfolder", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewHelpCentersSubfolderUpdateRequest calls the generic HelpCentersSubfolderUpdate builder with application/json body
+func NewHelpCentersSubfolderUpdateRequest(server string, helpCenter string, body HelpCentersSubfolderUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewHelpCentersSubfolderUpdateRequestWithBody(server, helpCenter, "application/json", bodyReader)
+}
+
+// NewHelpCentersSubfolderUpdateRequestWithBody generates requests for HelpCentersSubfolderUpdate with any type of body
+func NewHelpCentersSubfolderUpdateRequestWithBody(server string, helpCenter string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "help_center", runtime.ParamLocationPath, helpCenter)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/help-centers/%s/subfolder", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewHelpCentersSubfolderChecksStoreRequest generates requests for HelpCentersSubfolderChecksStore
+func NewHelpCentersSubfolderChecksStoreRequest(server string, helpCenter string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "help_center", runtime.ParamLocationPath, helpCenter)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/help-centers/%s/subfolder/checks", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewHelpCentersThemePreviewShowRequest generates requests for HelpCentersThemePreviewShow
 func NewHelpCentersThemePreviewShowRequest(server string, helpCenter string, params *HelpCentersThemePreviewShowParams) (*http.Request, error) {
 	var err error
@@ -65297,6 +67234,60 @@ func NewOperatorThreadsMessagesStoreRequestWithBody(server string, thread string
 	return req, nil
 }
 
+// NewOperatorThreadsMessagesReportsStoreRequest calls the generic OperatorThreadsMessagesReportsStore builder with application/json body
+func NewOperatorThreadsMessagesReportsStoreRequest(server string, thread string, message string, body OperatorThreadsMessagesReportsStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewOperatorThreadsMessagesReportsStoreRequestWithBody(server, thread, message, "application/json", bodyReader)
+}
+
+// NewOperatorThreadsMessagesReportsStoreRequestWithBody generates requests for OperatorThreadsMessagesReportsStore with any type of body
+func NewOperatorThreadsMessagesReportsStoreRequestWithBody(server string, thread string, message string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "thread", runtime.ParamLocationPath, thread)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "message", runtime.ParamLocationPath, message)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/operator/threads/%s/messages/%s/reports", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewOperatorUsageShowRequest generates requests for OperatorUsageShow
 func NewOperatorUsageShowRequest(server string, params *OperatorUsageShowParams) (*http.Request, error) {
 	var err error
@@ -66451,6 +68442,188 @@ func NewProceduresVersionsRestoreStoreRequestWithBody(server string, procedure s
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewProductConnectionsIndexRequest generates requests for ProductConnectionsIndex
+func NewProductConnectionsIndexRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/product-connections")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewProductConnectionsStoreRequest calls the generic ProductConnectionsStore builder with application/json body
+func NewProductConnectionsStoreRequest(server string, body ProductConnectionsStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewProductConnectionsStoreRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewProductConnectionsStoreRequestWithBody generates requests for ProductConnectionsStore with any type of body
+func NewProductConnectionsStoreRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/product-connections")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewProductConnectionsDestroyRequest generates requests for ProductConnectionsDestroy
+func NewProductConnectionsDestroyRequest(server string, connection string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "connection", runtime.ParamLocationPath, connection)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/product-connections/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewProductConnectionsUpdateRequest calls the generic ProductConnectionsUpdate builder with application/json body
+func NewProductConnectionsUpdateRequest(server string, connection string, body ProductConnectionsUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewProductConnectionsUpdateRequestWithBody(server, connection, "application/json", bodyReader)
+}
+
+// NewProductConnectionsUpdateRequestWithBody generates requests for ProductConnectionsUpdate with any type of body
+func NewProductConnectionsUpdateRequestWithBody(server string, connection string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "connection", runtime.ParamLocationPath, connection)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/product-connections/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewProductConnectionsTestsStoreRequest generates requests for ProductConnectionsTestsStore
+func NewProductConnectionsTestsStoreRequest(server string, connection string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "connection", runtime.ParamLocationPath, connection)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/product-connections/%s/tests", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	return req, nil
 }
@@ -74135,6 +76308,300 @@ func NewUsersStoreRequestWithBody(server string, contentType string, body io.Rea
 	return req, nil
 }
 
+// NewVideoPreferencesIndexRequest generates requests for VideoPreferencesIndex
+func NewVideoPreferencesIndexRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-preferences")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewVideoPreferencesDestroyRequest generates requests for VideoPreferencesDestroy
+func NewVideoPreferencesDestroyRequest(server string, kind string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "kind", runtime.ParamLocationPath, kind)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-preferences/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewVideoPreferencesUpdateRequest calls the generic VideoPreferencesUpdate builder with application/json body
+func NewVideoPreferencesUpdateRequest(server string, kind string, body VideoPreferencesUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewVideoPreferencesUpdateRequestWithBody(server, kind, "application/json", bodyReader)
+}
+
+// NewVideoPreferencesUpdateRequestWithBody generates requests for VideoPreferencesUpdate with any type of body
+func NewVideoPreferencesUpdateRequestWithBody(server string, kind string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "kind", runtime.ParamLocationPath, kind)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-preferences/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewVideoSettingsShowRequest generates requests for VideoSettingsShow
+func NewVideoSettingsShowRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-settings")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewVideoSettingsUpdateRequest calls the generic VideoSettingsUpdate builder with application/json body
+func NewVideoSettingsUpdateRequest(server string, body VideoSettingsUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewVideoSettingsUpdateRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewVideoSettingsUpdateRequestWithBody generates requests for VideoSettingsUpdate with any type of body
+func NewVideoSettingsUpdateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-settings")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewVideoSettingsMusicStoreRequestWithBody generates requests for VideoSettingsMusicStore with any type of body
+func NewVideoSettingsMusicStoreRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-settings/music")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewVideoSettingsMusicShowRequest generates requests for VideoSettingsMusicShow
+func NewVideoSettingsMusicShowRequest(server string, track string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "track", runtime.ParamLocationPath, track)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-settings/music/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewVideoSettingsVoicesShowRequest generates requests for VideoSettingsVoicesShow
+func NewVideoSettingsVoicesShowRequest(server string, voice string, params *VideoSettingsVoicesShowParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "voice", runtime.ParamLocationPath, voice)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-settings/voices/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Language != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", false, "language", runtime.ParamLocationQuery, *params.Language); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewWebhookDeliveriesShowRequest generates requests for WebhookDeliveriesShow
 func NewWebhookDeliveriesShowRequest(server string, delivery string) (*http.Request, error) {
 	var err error
@@ -76631,6 +79098,34 @@ type ClientWithResponsesInterface interface {
 	// AiUsageShowWithResponse request
 	AiUsageShowWithResponse(ctx context.Context, params *AiUsageShowParams, reqEditors ...RequestEditorFn) (*AiUsageShowResponse, error)
 
+	// AppSignInsStoreWithBodyWithResponse request with any body
+	AppSignInsStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AppSignInsStoreResponse, error)
+
+	AppSignInsStoreWithResponse(ctx context.Context, body AppSignInsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*AppSignInsStoreResponse, error)
+
+	// ArticleCapturesIndexWithResponse request
+	ArticleCapturesIndexWithResponse(ctx context.Context, params *ArticleCapturesIndexParams, reqEditors ...RequestEditorFn) (*ArticleCapturesIndexResponse, error)
+
+	// ArticleCapturesUpdateWithBodyWithResponse request with any body
+	ArticleCapturesUpdateWithBodyWithResponse(ctx context.Context, capture string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ArticleCapturesUpdateResponse, error)
+
+	ArticleCapturesUpdateWithResponse(ctx context.Context, capture string, body ArticleCapturesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ArticleCapturesUpdateResponse, error)
+
+	// ArticleCapturesOriginalShowWithResponse request
+	ArticleCapturesOriginalShowWithResponse(ctx context.Context, capture string, reqEditors ...RequestEditorFn) (*ArticleCapturesOriginalShowResponse, error)
+
+	// ArticleCapturesRetakesStoreWithResponse request
+	ArticleCapturesRetakesStoreWithResponse(ctx context.Context, capture string, reqEditors ...RequestEditorFn) (*ArticleCapturesRetakesStoreResponse, error)
+
+	// ArticleVideosIndexWithResponse request
+	ArticleVideosIndexWithResponse(ctx context.Context, params *ArticleVideosIndexParams, reqEditors ...RequestEditorFn) (*ArticleVideosIndexResponse, error)
+
+	// ArticleVideosShowWithResponse request
+	ArticleVideosShowWithResponse(ctx context.Context, video string, reqEditors ...RequestEditorFn) (*ArticleVideosShowResponse, error)
+
+	// ArticleVideosRecordingsStoreWithResponse request
+	ArticleVideosRecordingsStoreWithResponse(ctx context.Context, video string, reqEditors ...RequestEditorFn) (*ArticleVideosRecordingsStoreResponse, error)
+
 	// ArticlesDestroyWithResponse request
 	ArticlesDestroyWithResponse(ctx context.Context, article string, reqEditors ...RequestEditorFn) (*ArticlesDestroyResponse, error)
 
@@ -76870,6 +79365,12 @@ type ClientWithResponsesInterface interface {
 	BroadcastsTestsStoreWithBodyWithResponse(ctx context.Context, broadcast string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BroadcastsTestsStoreResponse, error)
 
 	BroadcastsTestsStoreWithResponse(ctx context.Context, broadcast string, body BroadcastsTestsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*BroadcastsTestsStoreResponse, error)
+
+	// CallsAnswersStoreWithResponse request
+	CallsAnswersStoreWithResponse(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*CallsAnswersStoreResponse, error)
+
+	// CallsDeclinesStoreWithResponse request
+	CallsDeclinesStoreWithResponse(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*CallsDeclinesStoreResponse, error)
 
 	// ChangelogEntriesDestroyWithResponse request
 	ChangelogEntriesDestroyWithResponse(ctx context.Context, entry string, reqEditors ...RequestEditorFn) (*ChangelogEntriesDestroyResponse, error)
@@ -77765,6 +80266,20 @@ type ClientWithResponsesInterface interface {
 
 	HelpCentersLiveThemeUpdateWithResponse(ctx context.Context, helpCenter string, body HelpCentersLiveThemeUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*HelpCentersLiveThemeUpdateResponse, error)
 
+	// HelpCentersSubfolderDestroyWithResponse request
+	HelpCentersSubfolderDestroyWithResponse(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderDestroyResponse, error)
+
+	// HelpCentersSubfolderShowWithResponse request
+	HelpCentersSubfolderShowWithResponse(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderShowResponse, error)
+
+	// HelpCentersSubfolderUpdateWithBodyWithResponse request with any body
+	HelpCentersSubfolderUpdateWithBodyWithResponse(ctx context.Context, helpCenter string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderUpdateResponse, error)
+
+	HelpCentersSubfolderUpdateWithResponse(ctx context.Context, helpCenter string, body HelpCentersSubfolderUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderUpdateResponse, error)
+
+	// HelpCentersSubfolderChecksStoreWithResponse request
+	HelpCentersSubfolderChecksStoreWithResponse(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderChecksStoreResponse, error)
+
 	// HelpCentersThemePreviewShowWithResponse request
 	HelpCentersThemePreviewShowWithResponse(ctx context.Context, helpCenter string, params *HelpCentersThemePreviewShowParams, reqEditors ...RequestEditorFn) (*HelpCentersThemePreviewShowResponse, error)
 
@@ -78326,6 +80841,11 @@ type ClientWithResponsesInterface interface {
 
 	OperatorThreadsMessagesStoreWithResponse(ctx context.Context, thread string, body OperatorThreadsMessagesStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*OperatorThreadsMessagesStoreResponse, error)
 
+	// OperatorThreadsMessagesReportsStoreWithBodyWithResponse request with any body
+	OperatorThreadsMessagesReportsStoreWithBodyWithResponse(ctx context.Context, thread string, message string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*OperatorThreadsMessagesReportsStoreResponse, error)
+
+	OperatorThreadsMessagesReportsStoreWithResponse(ctx context.Context, thread string, message string, body OperatorThreadsMessagesReportsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*OperatorThreadsMessagesReportsStoreResponse, error)
+
 	// OperatorUsageShowWithResponse request
 	OperatorUsageShowWithResponse(ctx context.Context, params *OperatorUsageShowParams, reqEditors ...RequestEditorFn) (*OperatorUsageShowResponse, error)
 
@@ -78430,6 +80950,25 @@ type ClientWithResponsesInterface interface {
 	ProceduresVersionsRestoreStoreWithBodyWithResponse(ctx context.Context, procedure string, version int32, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProceduresVersionsRestoreStoreResponse, error)
 
 	ProceduresVersionsRestoreStoreWithResponse(ctx context.Context, procedure string, version int32, body ProceduresVersionsRestoreStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*ProceduresVersionsRestoreStoreResponse, error)
+
+	// ProductConnectionsIndexWithResponse request
+	ProductConnectionsIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ProductConnectionsIndexResponse, error)
+
+	// ProductConnectionsStoreWithBodyWithResponse request with any body
+	ProductConnectionsStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProductConnectionsStoreResponse, error)
+
+	ProductConnectionsStoreWithResponse(ctx context.Context, body ProductConnectionsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*ProductConnectionsStoreResponse, error)
+
+	// ProductConnectionsDestroyWithResponse request
+	ProductConnectionsDestroyWithResponse(ctx context.Context, connection string, reqEditors ...RequestEditorFn) (*ProductConnectionsDestroyResponse, error)
+
+	// ProductConnectionsUpdateWithBodyWithResponse request with any body
+	ProductConnectionsUpdateWithBodyWithResponse(ctx context.Context, connection string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProductConnectionsUpdateResponse, error)
+
+	ProductConnectionsUpdateWithResponse(ctx context.Context, connection string, body ProductConnectionsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ProductConnectionsUpdateResponse, error)
+
+	// ProductConnectionsTestsStoreWithResponse request
+	ProductConnectionsTestsStoreWithResponse(ctx context.Context, connection string, reqEditors ...RequestEditorFn) (*ProductConnectionsTestsStoreResponse, error)
 
 	// PushConfigShowWithResponse request
 	PushConfigShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*PushConfigShowResponse, error)
@@ -79025,6 +81564,34 @@ type ClientWithResponsesInterface interface {
 	UsersStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*UsersStoreResponse, error)
 
 	UsersStoreWithResponse(ctx context.Context, body UsersStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*UsersStoreResponse, error)
+
+	// VideoPreferencesIndexWithResponse request
+	VideoPreferencesIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VideoPreferencesIndexResponse, error)
+
+	// VideoPreferencesDestroyWithResponse request
+	VideoPreferencesDestroyWithResponse(ctx context.Context, kind string, reqEditors ...RequestEditorFn) (*VideoPreferencesDestroyResponse, error)
+
+	// VideoPreferencesUpdateWithBodyWithResponse request with any body
+	VideoPreferencesUpdateWithBodyWithResponse(ctx context.Context, kind string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoPreferencesUpdateResponse, error)
+
+	VideoPreferencesUpdateWithResponse(ctx context.Context, kind string, body VideoPreferencesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*VideoPreferencesUpdateResponse, error)
+
+	// VideoSettingsShowWithResponse request
+	VideoSettingsShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VideoSettingsShowResponse, error)
+
+	// VideoSettingsUpdateWithBodyWithResponse request with any body
+	VideoSettingsUpdateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoSettingsUpdateResponse, error)
+
+	VideoSettingsUpdateWithResponse(ctx context.Context, body VideoSettingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*VideoSettingsUpdateResponse, error)
+
+	// VideoSettingsMusicStoreWithBodyWithResponse request with any body
+	VideoSettingsMusicStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoSettingsMusicStoreResponse, error)
+
+	// VideoSettingsMusicShowWithResponse request
+	VideoSettingsMusicShowWithResponse(ctx context.Context, track string, reqEditors ...RequestEditorFn) (*VideoSettingsMusicShowResponse, error)
+
+	// VideoSettingsVoicesShowWithResponse request
+	VideoSettingsVoicesShowWithResponse(ctx context.Context, voice string, params *VideoSettingsVoicesShowParams, reqEditors ...RequestEditorFn) (*VideoSettingsVoicesShowResponse, error)
 
 	// WebhookDeliveriesShowWithResponse request
 	WebhookDeliveriesShowWithResponse(ctx context.Context, delivery string, reqEditors ...RequestEditorFn) (*WebhookDeliveriesShowResponse, error)
@@ -80412,6 +82979,190 @@ func (r AiUsageShowResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AiUsageShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AppSignInsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ResourceAppSignIn
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r AppSignInsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AppSignInsStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ArticleCapturesIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CollectionArticleCapture
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ArticleCapturesIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ArticleCapturesIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ArticleCapturesUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceArticleCapture
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ArticleCapturesUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ArticleCapturesUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ArticleCapturesOriginalShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *string
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ArticleCapturesOriginalShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ArticleCapturesOriginalShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ArticleCapturesRetakesStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ResourceArticleCapture
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ArticleCapturesRetakesStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ArticleCapturesRetakesStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ArticleVideosIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CollectionArticleVideo
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ArticleVideosIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ArticleVideosIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ArticleVideosShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceArticleVideo
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ArticleVideosShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ArticleVideosShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ArticleVideosRecordingsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON202      *ResourceArticleVideo
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ArticleVideosRecordingsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ArticleVideosRecordingsStoreResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -81924,6 +84675,51 @@ func (r BroadcastsTestsStoreResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r BroadcastsTestsStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CallsAnswersStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ResourceVoiceCall
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsAnswersStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsAnswersStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type CallsDeclinesStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r CallsDeclinesStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r CallsDeclinesStoreResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -87330,6 +90126,97 @@ func (r HelpCentersLiveThemeUpdateResponse) StatusCode() int {
 	return 0
 }
 
+type HelpCentersSubfolderDestroyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r HelpCentersSubfolderDestroyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r HelpCentersSubfolderDestroyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type HelpCentersSubfolderShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *HelpCenterSubfolderOutputBody
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r HelpCentersSubfolderShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r HelpCentersSubfolderShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type HelpCentersSubfolderUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *HelpCenterSubfolderOutputBody
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r HelpCentersSubfolderUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r HelpCentersSubfolderUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type HelpCentersSubfolderChecksStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *HelpCenterSubfolderOutputBody
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r HelpCentersSubfolderChecksStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r HelpCentersSubfolderChecksStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type HelpCentersThemePreviewShowResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -90788,6 +93675,28 @@ func (r OperatorThreadsMessagesStoreResponse) StatusCode() int {
 	return 0
 }
 
+type OperatorThreadsMessagesReportsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r OperatorThreadsMessagesReportsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r OperatorThreadsMessagesReportsStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type OperatorUsageShowResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -91400,6 +94309,120 @@ func (r ProceduresVersionsRestoreStoreResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r ProceduresVersionsRestoreStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ProductConnectionsIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ProductConnectionsOutputBody
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ProductConnectionsIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProductConnectionsIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ProductConnectionsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ResourceProductConnection
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ProductConnectionsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProductConnectionsStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ProductConnectionsDestroyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ProductConnectionsDestroyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProductConnectionsDestroyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ProductConnectionsUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceProductConnection
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ProductConnectionsUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProductConnectionsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type ProductConnectionsTestsStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ResourceProductConnection
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r ProductConnectionsTestsStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ProductConnectionsTestsStoreResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -95034,6 +98057,189 @@ func (r UsersStoreResponse) StatusCode() int {
 	return 0
 }
 
+type VideoPreferencesIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CollectionVideoPreference
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoPreferencesIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoPreferencesIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoPreferencesDestroyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoPreferencesDestroyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoPreferencesDestroyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoPreferencesUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceVideoPreference
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoPreferencesUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoPreferencesUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoSettingsShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *VideoSettingsOutputBody
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoSettingsShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoSettingsShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoSettingsUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *VideoSettingsOutputBody
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoSettingsUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoSettingsUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoSettingsMusicStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *VideoSettingsOutputBody
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoSettingsMusicStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoSettingsMusicStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoSettingsMusicShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *string
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoSettingsMusicShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoSettingsMusicShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoSettingsVoicesShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *string
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoSettingsVoicesShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoSettingsVoicesShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type WebhookDeliveriesShowResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -96885,6 +100091,94 @@ func (c *ClientWithResponses) AiUsageShowWithResponse(ctx context.Context, param
 	return ParseAiUsageShowResponse(rsp)
 }
 
+// AppSignInsStoreWithBodyWithResponse request with arbitrary body returning *AppSignInsStoreResponse
+func (c *ClientWithResponses) AppSignInsStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AppSignInsStoreResponse, error) {
+	rsp, err := c.AppSignInsStoreWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAppSignInsStoreResponse(rsp)
+}
+
+func (c *ClientWithResponses) AppSignInsStoreWithResponse(ctx context.Context, body AppSignInsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*AppSignInsStoreResponse, error) {
+	rsp, err := c.AppSignInsStore(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAppSignInsStoreResponse(rsp)
+}
+
+// ArticleCapturesIndexWithResponse request returning *ArticleCapturesIndexResponse
+func (c *ClientWithResponses) ArticleCapturesIndexWithResponse(ctx context.Context, params *ArticleCapturesIndexParams, reqEditors ...RequestEditorFn) (*ArticleCapturesIndexResponse, error) {
+	rsp, err := c.ArticleCapturesIndex(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArticleCapturesIndexResponse(rsp)
+}
+
+// ArticleCapturesUpdateWithBodyWithResponse request with arbitrary body returning *ArticleCapturesUpdateResponse
+func (c *ClientWithResponses) ArticleCapturesUpdateWithBodyWithResponse(ctx context.Context, capture string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ArticleCapturesUpdateResponse, error) {
+	rsp, err := c.ArticleCapturesUpdateWithBody(ctx, capture, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArticleCapturesUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) ArticleCapturesUpdateWithResponse(ctx context.Context, capture string, body ArticleCapturesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ArticleCapturesUpdateResponse, error) {
+	rsp, err := c.ArticleCapturesUpdate(ctx, capture, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArticleCapturesUpdateResponse(rsp)
+}
+
+// ArticleCapturesOriginalShowWithResponse request returning *ArticleCapturesOriginalShowResponse
+func (c *ClientWithResponses) ArticleCapturesOriginalShowWithResponse(ctx context.Context, capture string, reqEditors ...RequestEditorFn) (*ArticleCapturesOriginalShowResponse, error) {
+	rsp, err := c.ArticleCapturesOriginalShow(ctx, capture, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArticleCapturesOriginalShowResponse(rsp)
+}
+
+// ArticleCapturesRetakesStoreWithResponse request returning *ArticleCapturesRetakesStoreResponse
+func (c *ClientWithResponses) ArticleCapturesRetakesStoreWithResponse(ctx context.Context, capture string, reqEditors ...RequestEditorFn) (*ArticleCapturesRetakesStoreResponse, error) {
+	rsp, err := c.ArticleCapturesRetakesStore(ctx, capture, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArticleCapturesRetakesStoreResponse(rsp)
+}
+
+// ArticleVideosIndexWithResponse request returning *ArticleVideosIndexResponse
+func (c *ClientWithResponses) ArticleVideosIndexWithResponse(ctx context.Context, params *ArticleVideosIndexParams, reqEditors ...RequestEditorFn) (*ArticleVideosIndexResponse, error) {
+	rsp, err := c.ArticleVideosIndex(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArticleVideosIndexResponse(rsp)
+}
+
+// ArticleVideosShowWithResponse request returning *ArticleVideosShowResponse
+func (c *ClientWithResponses) ArticleVideosShowWithResponse(ctx context.Context, video string, reqEditors ...RequestEditorFn) (*ArticleVideosShowResponse, error) {
+	rsp, err := c.ArticleVideosShow(ctx, video, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArticleVideosShowResponse(rsp)
+}
+
+// ArticleVideosRecordingsStoreWithResponse request returning *ArticleVideosRecordingsStoreResponse
+func (c *ClientWithResponses) ArticleVideosRecordingsStoreWithResponse(ctx context.Context, video string, reqEditors ...RequestEditorFn) (*ArticleVideosRecordingsStoreResponse, error) {
+	rsp, err := c.ArticleVideosRecordingsStore(ctx, video, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseArticleVideosRecordingsStoreResponse(rsp)
+}
+
 // ArticlesDestroyWithResponse request returning *ArticlesDestroyResponse
 func (c *ClientWithResponses) ArticlesDestroyWithResponse(ctx context.Context, article string, reqEditors ...RequestEditorFn) (*ArticlesDestroyResponse, error) {
 	rsp, err := c.ArticlesDestroy(ctx, article, reqEditors...)
@@ -97645,6 +100939,24 @@ func (c *ClientWithResponses) BroadcastsTestsStoreWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParseBroadcastsTestsStoreResponse(rsp)
+}
+
+// CallsAnswersStoreWithResponse request returning *CallsAnswersStoreResponse
+func (c *ClientWithResponses) CallsAnswersStoreWithResponse(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*CallsAnswersStoreResponse, error) {
+	rsp, err := c.CallsAnswersStore(ctx, call, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsAnswersStoreResponse(rsp)
+}
+
+// CallsDeclinesStoreWithResponse request returning *CallsDeclinesStoreResponse
+func (c *ClientWithResponses) CallsDeclinesStoreWithResponse(ctx context.Context, call string, reqEditors ...RequestEditorFn) (*CallsDeclinesStoreResponse, error) {
+	rsp, err := c.CallsDeclinesStore(ctx, call, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseCallsDeclinesStoreResponse(rsp)
 }
 
 // ChangelogEntriesDestroyWithResponse request returning *ChangelogEntriesDestroyResponse
@@ -100515,6 +103827,50 @@ func (c *ClientWithResponses) HelpCentersLiveThemeUpdateWithResponse(ctx context
 	return ParseHelpCentersLiveThemeUpdateResponse(rsp)
 }
 
+// HelpCentersSubfolderDestroyWithResponse request returning *HelpCentersSubfolderDestroyResponse
+func (c *ClientWithResponses) HelpCentersSubfolderDestroyWithResponse(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderDestroyResponse, error) {
+	rsp, err := c.HelpCentersSubfolderDestroy(ctx, helpCenter, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseHelpCentersSubfolderDestroyResponse(rsp)
+}
+
+// HelpCentersSubfolderShowWithResponse request returning *HelpCentersSubfolderShowResponse
+func (c *ClientWithResponses) HelpCentersSubfolderShowWithResponse(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderShowResponse, error) {
+	rsp, err := c.HelpCentersSubfolderShow(ctx, helpCenter, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseHelpCentersSubfolderShowResponse(rsp)
+}
+
+// HelpCentersSubfolderUpdateWithBodyWithResponse request with arbitrary body returning *HelpCentersSubfolderUpdateResponse
+func (c *ClientWithResponses) HelpCentersSubfolderUpdateWithBodyWithResponse(ctx context.Context, helpCenter string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderUpdateResponse, error) {
+	rsp, err := c.HelpCentersSubfolderUpdateWithBody(ctx, helpCenter, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseHelpCentersSubfolderUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) HelpCentersSubfolderUpdateWithResponse(ctx context.Context, helpCenter string, body HelpCentersSubfolderUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderUpdateResponse, error) {
+	rsp, err := c.HelpCentersSubfolderUpdate(ctx, helpCenter, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseHelpCentersSubfolderUpdateResponse(rsp)
+}
+
+// HelpCentersSubfolderChecksStoreWithResponse request returning *HelpCentersSubfolderChecksStoreResponse
+func (c *ClientWithResponses) HelpCentersSubfolderChecksStoreWithResponse(ctx context.Context, helpCenter string, reqEditors ...RequestEditorFn) (*HelpCentersSubfolderChecksStoreResponse, error) {
+	rsp, err := c.HelpCentersSubfolderChecksStore(ctx, helpCenter, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseHelpCentersSubfolderChecksStoreResponse(rsp)
+}
+
 // HelpCentersThemePreviewShowWithResponse request returning *HelpCentersThemePreviewShowResponse
 func (c *ClientWithResponses) HelpCentersThemePreviewShowWithResponse(ctx context.Context, helpCenter string, params *HelpCentersThemePreviewShowParams, reqEditors ...RequestEditorFn) (*HelpCentersThemePreviewShowResponse, error) {
 	rsp, err := c.HelpCentersThemePreviewShow(ctx, helpCenter, params, reqEditors...)
@@ -102306,6 +105662,23 @@ func (c *ClientWithResponses) OperatorThreadsMessagesStoreWithResponse(ctx conte
 	return ParseOperatorThreadsMessagesStoreResponse(rsp)
 }
 
+// OperatorThreadsMessagesReportsStoreWithBodyWithResponse request with arbitrary body returning *OperatorThreadsMessagesReportsStoreResponse
+func (c *ClientWithResponses) OperatorThreadsMessagesReportsStoreWithBodyWithResponse(ctx context.Context, thread string, message string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*OperatorThreadsMessagesReportsStoreResponse, error) {
+	rsp, err := c.OperatorThreadsMessagesReportsStoreWithBody(ctx, thread, message, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseOperatorThreadsMessagesReportsStoreResponse(rsp)
+}
+
+func (c *ClientWithResponses) OperatorThreadsMessagesReportsStoreWithResponse(ctx context.Context, thread string, message string, body OperatorThreadsMessagesReportsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*OperatorThreadsMessagesReportsStoreResponse, error) {
+	rsp, err := c.OperatorThreadsMessagesReportsStore(ctx, thread, message, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseOperatorThreadsMessagesReportsStoreResponse(rsp)
+}
+
 // OperatorUsageShowWithResponse request returning *OperatorUsageShowResponse
 func (c *ClientWithResponses) OperatorUsageShowWithResponse(ctx context.Context, params *OperatorUsageShowParams, reqEditors ...RequestEditorFn) (*OperatorUsageShowResponse, error) {
 	rsp, err := c.OperatorUsageShow(ctx, params, reqEditors...)
@@ -102643,6 +106016,67 @@ func (c *ClientWithResponses) ProceduresVersionsRestoreStoreWithResponse(ctx con
 		return nil, err
 	}
 	return ParseProceduresVersionsRestoreStoreResponse(rsp)
+}
+
+// ProductConnectionsIndexWithResponse request returning *ProductConnectionsIndexResponse
+func (c *ClientWithResponses) ProductConnectionsIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*ProductConnectionsIndexResponse, error) {
+	rsp, err := c.ProductConnectionsIndex(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductConnectionsIndexResponse(rsp)
+}
+
+// ProductConnectionsStoreWithBodyWithResponse request with arbitrary body returning *ProductConnectionsStoreResponse
+func (c *ClientWithResponses) ProductConnectionsStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProductConnectionsStoreResponse, error) {
+	rsp, err := c.ProductConnectionsStoreWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductConnectionsStoreResponse(rsp)
+}
+
+func (c *ClientWithResponses) ProductConnectionsStoreWithResponse(ctx context.Context, body ProductConnectionsStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*ProductConnectionsStoreResponse, error) {
+	rsp, err := c.ProductConnectionsStore(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductConnectionsStoreResponse(rsp)
+}
+
+// ProductConnectionsDestroyWithResponse request returning *ProductConnectionsDestroyResponse
+func (c *ClientWithResponses) ProductConnectionsDestroyWithResponse(ctx context.Context, connection string, reqEditors ...RequestEditorFn) (*ProductConnectionsDestroyResponse, error) {
+	rsp, err := c.ProductConnectionsDestroy(ctx, connection, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductConnectionsDestroyResponse(rsp)
+}
+
+// ProductConnectionsUpdateWithBodyWithResponse request with arbitrary body returning *ProductConnectionsUpdateResponse
+func (c *ClientWithResponses) ProductConnectionsUpdateWithBodyWithResponse(ctx context.Context, connection string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ProductConnectionsUpdateResponse, error) {
+	rsp, err := c.ProductConnectionsUpdateWithBody(ctx, connection, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductConnectionsUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) ProductConnectionsUpdateWithResponse(ctx context.Context, connection string, body ProductConnectionsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*ProductConnectionsUpdateResponse, error) {
+	rsp, err := c.ProductConnectionsUpdate(ctx, connection, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductConnectionsUpdateResponse(rsp)
+}
+
+// ProductConnectionsTestsStoreWithResponse request returning *ProductConnectionsTestsStoreResponse
+func (c *ClientWithResponses) ProductConnectionsTestsStoreWithResponse(ctx context.Context, connection string, reqEditors ...RequestEditorFn) (*ProductConnectionsTestsStoreResponse, error) {
+	rsp, err := c.ProductConnectionsTestsStore(ctx, connection, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseProductConnectionsTestsStoreResponse(rsp)
 }
 
 // PushConfigShowWithResponse request returning *PushConfigShowResponse
@@ -104546,6 +107980,94 @@ func (c *ClientWithResponses) UsersStoreWithResponse(ctx context.Context, body U
 		return nil, err
 	}
 	return ParseUsersStoreResponse(rsp)
+}
+
+// VideoPreferencesIndexWithResponse request returning *VideoPreferencesIndexResponse
+func (c *ClientWithResponses) VideoPreferencesIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VideoPreferencesIndexResponse, error) {
+	rsp, err := c.VideoPreferencesIndex(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPreferencesIndexResponse(rsp)
+}
+
+// VideoPreferencesDestroyWithResponse request returning *VideoPreferencesDestroyResponse
+func (c *ClientWithResponses) VideoPreferencesDestroyWithResponse(ctx context.Context, kind string, reqEditors ...RequestEditorFn) (*VideoPreferencesDestroyResponse, error) {
+	rsp, err := c.VideoPreferencesDestroy(ctx, kind, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPreferencesDestroyResponse(rsp)
+}
+
+// VideoPreferencesUpdateWithBodyWithResponse request with arbitrary body returning *VideoPreferencesUpdateResponse
+func (c *ClientWithResponses) VideoPreferencesUpdateWithBodyWithResponse(ctx context.Context, kind string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoPreferencesUpdateResponse, error) {
+	rsp, err := c.VideoPreferencesUpdateWithBody(ctx, kind, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPreferencesUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) VideoPreferencesUpdateWithResponse(ctx context.Context, kind string, body VideoPreferencesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*VideoPreferencesUpdateResponse, error) {
+	rsp, err := c.VideoPreferencesUpdate(ctx, kind, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPreferencesUpdateResponse(rsp)
+}
+
+// VideoSettingsShowWithResponse request returning *VideoSettingsShowResponse
+func (c *ClientWithResponses) VideoSettingsShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VideoSettingsShowResponse, error) {
+	rsp, err := c.VideoSettingsShow(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoSettingsShowResponse(rsp)
+}
+
+// VideoSettingsUpdateWithBodyWithResponse request with arbitrary body returning *VideoSettingsUpdateResponse
+func (c *ClientWithResponses) VideoSettingsUpdateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoSettingsUpdateResponse, error) {
+	rsp, err := c.VideoSettingsUpdateWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoSettingsUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) VideoSettingsUpdateWithResponse(ctx context.Context, body VideoSettingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*VideoSettingsUpdateResponse, error) {
+	rsp, err := c.VideoSettingsUpdate(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoSettingsUpdateResponse(rsp)
+}
+
+// VideoSettingsMusicStoreWithBodyWithResponse request with arbitrary body returning *VideoSettingsMusicStoreResponse
+func (c *ClientWithResponses) VideoSettingsMusicStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoSettingsMusicStoreResponse, error) {
+	rsp, err := c.VideoSettingsMusicStoreWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoSettingsMusicStoreResponse(rsp)
+}
+
+// VideoSettingsMusicShowWithResponse request returning *VideoSettingsMusicShowResponse
+func (c *ClientWithResponses) VideoSettingsMusicShowWithResponse(ctx context.Context, track string, reqEditors ...RequestEditorFn) (*VideoSettingsMusicShowResponse, error) {
+	rsp, err := c.VideoSettingsMusicShow(ctx, track, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoSettingsMusicShowResponse(rsp)
+}
+
+// VideoSettingsVoicesShowWithResponse request returning *VideoSettingsVoicesShowResponse
+func (c *ClientWithResponses) VideoSettingsVoicesShowWithResponse(ctx context.Context, voice string, params *VideoSettingsVoicesShowParams, reqEditors ...RequestEditorFn) (*VideoSettingsVoicesShowResponse, error) {
+	rsp, err := c.VideoSettingsVoicesShow(ctx, voice, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoSettingsVoicesShowResponse(rsp)
 }
 
 // WebhookDeliveriesShowWithResponse request returning *WebhookDeliveriesShowResponse
@@ -106873,6 +110395,270 @@ func ParseAiUsageShowResponse(rsp *http.Response) (*AiUsageShowResponse, error) 
 	return response, nil
 }
 
+// ParseAppSignInsStoreResponse parses an HTTP response from a AppSignInsStoreWithResponse call
+func ParseAppSignInsStoreResponse(rsp *http.Response) (*AppSignInsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AppSignInsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceAppSignIn
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseArticleCapturesIndexResponse parses an HTTP response from a ArticleCapturesIndexWithResponse call
+func ParseArticleCapturesIndexResponse(rsp *http.Response) (*ArticleCapturesIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ArticleCapturesIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CollectionArticleCapture
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseArticleCapturesUpdateResponse parses an HTTP response from a ArticleCapturesUpdateWithResponse call
+func ParseArticleCapturesUpdateResponse(rsp *http.Response) (*ArticleCapturesUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ArticleCapturesUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceArticleCapture
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseArticleCapturesOriginalShowResponse parses an HTTP response from a ArticleCapturesOriginalShowWithResponse call
+func ParseArticleCapturesOriginalShowResponse(rsp *http.Response) (*ArticleCapturesOriginalShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ArticleCapturesOriginalShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest string
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseArticleCapturesRetakesStoreResponse parses an HTTP response from a ArticleCapturesRetakesStoreWithResponse call
+func ParseArticleCapturesRetakesStoreResponse(rsp *http.Response) (*ArticleCapturesRetakesStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ArticleCapturesRetakesStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceArticleCapture
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseArticleVideosIndexResponse parses an HTTP response from a ArticleVideosIndexWithResponse call
+func ParseArticleVideosIndexResponse(rsp *http.Response) (*ArticleVideosIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ArticleVideosIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CollectionArticleVideo
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseArticleVideosShowResponse parses an HTTP response from a ArticleVideosShowWithResponse call
+func ParseArticleVideosShowResponse(rsp *http.Response) (*ArticleVideosShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ArticleVideosShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceArticleVideo
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseArticleVideosRecordingsStoreResponse parses an HTTP response from a ArticleVideosRecordingsStoreWithResponse call
+func ParseArticleVideosRecordingsStoreResponse(rsp *http.Response) (*ArticleVideosRecordingsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ArticleVideosRecordingsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 202:
+		var dest ResourceArticleVideo
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON202 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseArticlesDestroyResponse parses an HTTP response from a ArticlesDestroyWithResponse call
 func ParseArticlesDestroyResponse(rsp *http.Response) (*ArticlesDestroyResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -108992,6 +112778,65 @@ func ParseBroadcastsTestsStoreResponse(rsp *http.Response) (*BroadcastsTestsStor
 	}
 
 	response := &BroadcastsTestsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsAnswersStoreResponse parses an HTTP response from a CallsAnswersStoreWithResponse call
+func ParseCallsAnswersStoreResponse(rsp *http.Response) (*CallsAnswersStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsAnswersStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceVoiceCall
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseCallsDeclinesStoreResponse parses an HTTP response from a CallsDeclinesStoreWithResponse call
+func ParseCallsDeclinesStoreResponse(rsp *http.Response) (*CallsDeclinesStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &CallsDeclinesStoreResponse{
 		Body:         bodyBytes,
 		HTTPResponse: rsp,
 	}
@@ -116601,6 +120446,131 @@ func ParseHelpCentersLiveThemeUpdateResponse(rsp *http.Response) (*HelpCentersLi
 	return response, nil
 }
 
+// ParseHelpCentersSubfolderDestroyResponse parses an HTTP response from a HelpCentersSubfolderDestroyWithResponse call
+func ParseHelpCentersSubfolderDestroyResponse(rsp *http.Response) (*HelpCentersSubfolderDestroyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &HelpCentersSubfolderDestroyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseHelpCentersSubfolderShowResponse parses an HTTP response from a HelpCentersSubfolderShowWithResponse call
+func ParseHelpCentersSubfolderShowResponse(rsp *http.Response) (*HelpCentersSubfolderShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &HelpCentersSubfolderShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest HelpCenterSubfolderOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseHelpCentersSubfolderUpdateResponse parses an HTTP response from a HelpCentersSubfolderUpdateWithResponse call
+func ParseHelpCentersSubfolderUpdateResponse(rsp *http.Response) (*HelpCentersSubfolderUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &HelpCentersSubfolderUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest HelpCenterSubfolderOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseHelpCentersSubfolderChecksStoreResponse parses an HTTP response from a HelpCentersSubfolderChecksStoreWithResponse call
+func ParseHelpCentersSubfolderChecksStoreResponse(rsp *http.Response) (*HelpCentersSubfolderChecksStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &HelpCentersSubfolderChecksStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest HelpCenterSubfolderOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseHelpCentersThemePreviewShowResponse parses an HTTP response from a HelpCentersThemePreviewShowWithResponse call
 func ParseHelpCentersThemePreviewShowResponse(rsp *http.Response) (*HelpCentersThemePreviewShowResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -121479,6 +125449,32 @@ func ParseOperatorThreadsMessagesStoreResponse(rsp *http.Response) (*OperatorThr
 	return response, nil
 }
 
+// ParseOperatorThreadsMessagesReportsStoreResponse parses an HTTP response from a OperatorThreadsMessagesReportsStoreWithResponse call
+func ParseOperatorThreadsMessagesReportsStoreResponse(rsp *http.Response) (*OperatorThreadsMessagesReportsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &OperatorThreadsMessagesReportsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseOperatorUsageShowResponse parses an HTTP response from a OperatorUsageShowWithResponse call
 func ParseOperatorUsageShowResponse(rsp *http.Response) (*OperatorUsageShowResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -122336,6 +126332,164 @@ func ParseProceduresVersionsRestoreStoreResponse(rsp *http.Response) (*Procedure
 			return nil, err
 		}
 		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProductConnectionsIndexResponse parses an HTTP response from a ProductConnectionsIndexWithResponse call
+func ParseProductConnectionsIndexResponse(rsp *http.Response) (*ProductConnectionsIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProductConnectionsIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ProductConnectionsOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProductConnectionsStoreResponse parses an HTTP response from a ProductConnectionsStoreWithResponse call
+func ParseProductConnectionsStoreResponse(rsp *http.Response) (*ProductConnectionsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProductConnectionsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceProductConnection
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProductConnectionsDestroyResponse parses an HTTP response from a ProductConnectionsDestroyWithResponse call
+func ParseProductConnectionsDestroyResponse(rsp *http.Response) (*ProductConnectionsDestroyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProductConnectionsDestroyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProductConnectionsUpdateResponse parses an HTTP response from a ProductConnectionsUpdateWithResponse call
+func ParseProductConnectionsUpdateResponse(rsp *http.Response) (*ProductConnectionsUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProductConnectionsUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceProductConnection
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseProductConnectionsTestsStoreResponse parses an HTTP response from a ProductConnectionsTestsStoreWithResponse call
+func ParseProductConnectionsTestsStoreResponse(rsp *http.Response) (*ProductConnectionsTestsStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ProductConnectionsTestsStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceProductConnection
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest ResponseError
@@ -127380,6 +131534,263 @@ func ParseUsersStoreResponse(rsp *http.Response) (*UsersStoreResponse, error) {
 			return nil, err
 		}
 		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoPreferencesIndexResponse parses an HTTP response from a VideoPreferencesIndexWithResponse call
+func ParseVideoPreferencesIndexResponse(rsp *http.Response) (*VideoPreferencesIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoPreferencesIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CollectionVideoPreference
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoPreferencesDestroyResponse parses an HTTP response from a VideoPreferencesDestroyWithResponse call
+func ParseVideoPreferencesDestroyResponse(rsp *http.Response) (*VideoPreferencesDestroyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoPreferencesDestroyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoPreferencesUpdateResponse parses an HTTP response from a VideoPreferencesUpdateWithResponse call
+func ParseVideoPreferencesUpdateResponse(rsp *http.Response) (*VideoPreferencesUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoPreferencesUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceVideoPreference
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoSettingsShowResponse parses an HTTP response from a VideoSettingsShowWithResponse call
+func ParseVideoSettingsShowResponse(rsp *http.Response) (*VideoSettingsShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoSettingsShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest VideoSettingsOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoSettingsUpdateResponse parses an HTTP response from a VideoSettingsUpdateWithResponse call
+func ParseVideoSettingsUpdateResponse(rsp *http.Response) (*VideoSettingsUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoSettingsUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest VideoSettingsOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoSettingsMusicStoreResponse parses an HTTP response from a VideoSettingsMusicStoreWithResponse call
+func ParseVideoSettingsMusicStoreResponse(rsp *http.Response) (*VideoSettingsMusicStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoSettingsMusicStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest VideoSettingsOutputBody
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoSettingsMusicShowResponse parses an HTTP response from a VideoSettingsMusicShowWithResponse call
+func ParseVideoSettingsMusicShowResponse(rsp *http.Response) (*VideoSettingsMusicShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoSettingsMusicShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest string
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoSettingsVoicesShowResponse parses an HTTP response from a VideoSettingsVoicesShowWithResponse call
+func ParseVideoSettingsVoicesShowResponse(rsp *http.Response) (*VideoSettingsVoicesShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoSettingsVoicesShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest string
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
 		var dest ResponseError
