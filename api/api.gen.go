@@ -8161,6 +8161,31 @@ type CollectionVideoPreferenceMetaStruct struct {
 	Total *int64 `json:"total,omitempty"`
 }
 
+// CollectionVideoPresenter defines model for CollectionVideoPresenter.
+type CollectionVideoPresenter struct {
+	// Data The items of this page, as a list; empty when nothing matches.
+	Data *[]VideoPresenter `json:"data"`
+
+	// Links Addresses of related pages by name, such as next; left out when there are none.
+	Links *map[string]string                 `json:"links,omitempty"`
+	Meta  CollectionVideoPresenterMetaStruct `json:"meta"`
+}
+
+// CollectionVideoPresenterMetaStruct defines model for CollectionVideoPresenterMetaStruct.
+type CollectionVideoPresenterMetaStruct struct {
+	// NextCursor Send it as cursor to read the next page; null on the last page.
+	NextCursor *string `json:"next_cursor"`
+
+	// PerPage How many items a page holds at most, such as 25.
+	PerPage int64 `json:"per_page"`
+
+	// PrevCursor Send it as cursor to read the page before; null on the first page.
+	PrevCursor *string `json:"prev_cursor"`
+
+	// Total How many items match in all; left out when the list does not count them.
+	Total *int64 `json:"total,omitempty"`
+}
+
 // CollectionWaitingCall defines model for CollectionWaitingCall.
 type CollectionWaitingCall struct {
 	// Data The items of this page, as a list; empty when nothing matches.
@@ -17439,6 +17464,11 @@ type ResourceVideoPreference struct {
 	Data VideoPreference `json:"data"`
 }
 
+// ResourceVideoPresenter defines model for ResourceVideoPresenter.
+type ResourceVideoPresenter struct {
+	Data VideoPresenter `json:"data"`
+}
+
 // ResourceVoiceCall defines model for ResourceVoiceCall.
 type ResourceVoiceCall struct {
 	Data VoiceCall `json:"data"`
@@ -20783,6 +20813,12 @@ type StoreUserRequestBody struct {
 	WorkspaceName *string `json:"workspace_name,omitempty"`
 }
 
+// StoreVideoPresenterRequestBody defines model for StoreVideoPresenterRequestBody.
+type StoreVideoPresenterRequestBody struct {
+	// Description What the person looks like, in 10 to 600 letters.
+	Description string `json:"description"`
+}
+
 // StoreWhatsAppChannelRequestBody defines model for StoreWhatsAppChannelRequestBody.
 type StoreWhatsAppChannelRequestBody struct {
 	// AccessToken The access token, as text. It is stored encrypted and never shown again.
@@ -23539,6 +23575,15 @@ type UpdateVideoPreferenceRequestBody struct {
 	Wishes string `json:"wishes"`
 }
 
+// UpdateVideoPresenterRequestBody defines model for UpdateVideoPresenterRequestBody.
+type UpdateVideoPresenterRequestBody struct {
+	// Name What the presenter is called.
+	Name string `json:"name"`
+
+	// Picture Which picture to keep, counted from 0.
+	Picture int64 `json:"picture"`
+}
+
 // UpdateVideoSettingsRequestBody defines model for UpdateVideoSettingsRequestBody.
 type UpdateVideoSettingsRequestBody struct {
 	// Accent The color things are pointed out in, such as #2563eb.
@@ -23567,6 +23612,15 @@ type UpdateVideoSettingsRequestBody struct {
 
 	// Music A track's key, own for the uploaded file, or empty for none.
 	Music *string `json:"music,omitempty"`
+
+	// Presenter Who is on camera: a presenter's key or id, or empty for nobody.
+	Presenter *string `json:"presenter,omitempty"`
+
+	// PresenterPlace Where the presenter is: studio, office or home.
+	PresenterPlace *string `json:"presenter_place,omitempty"`
+
+	// PresenterStyle How the presenter appears: desk, panel, beside, front, corner or opening.
+	PresenterStyle *string `json:"presenter_style,omitempty"`
 
 	// Pronunciations Every word of the workspace's own and how it is said, at most 100. Replaces the list.
 	Pronunciations *[]VideoPronunciationInput `json:"pronunciations,omitempty"`
@@ -23756,6 +23810,15 @@ type VideoOptions struct {
 	// Languages The languages narration can be spoken in, the default first.
 	Languages *[]VideoChoice `json:"languages"`
 
+	// PresenterPlaces Where a presenter can be, the default first.
+	PresenterPlaces *[]VideoChoice `json:"presenter_places"`
+
+	// PresenterStyles The ways a presenter can appear, the default first.
+	PresenterStyles *[]VideoChoice `json:"presenter_styles"`
+
+	// Presenters The presenters that come with dimmi.
+	Presenters *[]VideoPresenterChoice `json:"presenters"`
+
 	// Tracks The background tracks that come with dimmi.
 	Tracks *[]VideoChoice `json:"tracks"`
 
@@ -23798,11 +23861,62 @@ type VideoPreference struct {
 	// Object The kind of record this is, the same for every record of its kind, such as article.
 	Object string `json:"object"`
 
+	// Presenter Who presents this kind on camera, or none; empty follows the settings.
+	Presenter string `json:"presenter"`
+
+	// PresenterPlace Where the presenter stands for this kind; empty follows the settings.
+	PresenterPlace string `json:"presenter_place"`
+
+	// PresenterStyle How the presenter appears for this kind; empty follows the settings.
+	PresenterStyle string `json:"presenter_style"`
+
 	// Voice The voice for this kind; empty follows the settings.
 	Voice string `json:"voice"`
 
 	// Wishes What the workspace wants, in the words Operator keeps to.
 	Wishes string `json:"wishes"`
+}
+
+// VideoPresenter defines model for VideoPresenter.
+type VideoPresenter struct {
+	// CreatedAt When it was created, as an RFC 3339 time, such as 2026-01-31T09:00:00Z.
+	CreatedAt time.Time `json:"created_at"`
+
+	// Description What they look like, as a teammate described them.
+	Description string `json:"description"`
+
+	// Failure Why they could not be drawn; null when they were.
+	Failure *string `json:"failure"`
+
+	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
+	Id string `json:"id"`
+
+	// Name What they are called; empty until a picture is chosen.
+	Name string `json:"name"`
+
+	// Object The kind of record this is, the same for every record of its kind, such as article.
+	Object string `json:"object"`
+
+	// Picture Which picture was chosen, counted from 0; null until one is.
+	Picture *int64 `json:"picture"`
+
+	// Pictures How many pictures there are to choose from.
+	Pictures int64 `json:"pictures"`
+
+	// Status Where they are: drawing, choosing, ready or failed.
+	Status string `json:"status"`
+}
+
+// VideoPresenterChoice defines model for VideoPresenterChoice.
+type VideoPresenterChoice struct {
+	// Key What the setting is set to when they are picked.
+	Key string `json:"key"`
+
+	// Name What they are called.
+	Name string `json:"name"`
+
+	// Voice The key of the voice that suits them.
+	Voice string `json:"voice"`
 }
 
 // VideoPronunciation defines model for VideoPronunciation.
@@ -23825,7 +23939,7 @@ type VideoPronunciationInput struct {
 
 // VideoSettings defines model for VideoSettings.
 type VideoSettings struct {
-	// Accent The color of highlights and clicks, such as #2563eb.
+	// Accent The color of the videos, such as #2563eb: highlights, clicks and the presenter's set. Starts as the help center's color.
 	Accent string `json:"accent"`
 
 	// Backdrop What is behind the product: soft, sunset, night, paper, brand or none.
@@ -23858,6 +23972,15 @@ type VideoSettings struct {
 	// Object The kind of record this is, the same for every record of its kind, such as article.
 	Object string `json:"object"`
 
+	// Presenter Who is on camera: the key of a presenter that comes with dimmi, the id of one of your own, or empty for nobody.
+	Presenter string `json:"presenter"`
+
+	// PresenterPlace Where the presenter is: studio, office or home.
+	PresenterPlace string `json:"presenter_place"`
+
+	// PresenterStyle How the presenter appears: desk, panel, beside, front, corner or opening.
+	PresenterStyle string `json:"presenter_style"`
+
 	// Pronunciations The words the voice says another way than they are written.
 	Pronunciations *[]VideoPronunciation `json:"pronunciations"`
 
@@ -23869,6 +23992,9 @@ type VideoSettings struct {
 type VideoSettingsOutputBody struct {
 	Data    VideoSettings `json:"data"`
 	Options VideoOptions  `json:"options"`
+
+	// PresentersAvailable Whether this server can put a presenter on camera.
+	PresentersAvailable bool `json:"presenters_available"`
 
 	// VideosAvailable Whether this server has a recorder and a voice to make videos with.
 	VideosAvailable bool `json:"videos_available"`
@@ -27988,6 +28114,12 @@ type UsersStoreJSONRequestBody = StoreUserRequestBody
 // VideoPreferencesUpdateJSONRequestBody defines body for VideoPreferencesUpdate for application/json ContentType.
 type VideoPreferencesUpdateJSONRequestBody = UpdateVideoPreferenceRequestBody
 
+// VideoPresentersStoreJSONRequestBody defines body for VideoPresentersStore for application/json ContentType.
+type VideoPresentersStoreJSONRequestBody = StoreVideoPresenterRequestBody
+
+// VideoPresentersUpdateJSONRequestBody defines body for VideoPresentersUpdate for application/json ContentType.
+type VideoPresentersUpdateJSONRequestBody = UpdateVideoPresenterRequestBody
+
 // VideoSettingsUpdateJSONRequestBody defines body for VideoSettingsUpdate for application/json ContentType.
 type VideoSettingsUpdateJSONRequestBody = UpdateVideoSettingsRequestBody
 
@@ -30820,6 +30952,25 @@ type ClientInterface interface {
 	VideoPreferencesUpdateWithBody(ctx context.Context, kind string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	VideoPreferencesUpdate(ctx context.Context, kind string, body VideoPreferencesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoPresentersIndex request
+	VideoPresentersIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoPresentersStoreWithBody request with any body
+	VideoPresentersStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	VideoPresentersStore(ctx context.Context, body VideoPresentersStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoPresentersDestroy request
+	VideoPresentersDestroy(ctx context.Context, presenter string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoPresentersUpdateWithBody request with any body
+	VideoPresentersUpdateWithBody(ctx context.Context, presenter string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	VideoPresentersUpdate(ctx context.Context, presenter string, body VideoPresentersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// VideoPresentersPicturesShow request
+	VideoPresentersPicturesShow(ctx context.Context, presenter string, picture int64, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// VideoSettingsShow request
 	VideoSettingsShow(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -42849,6 +43000,90 @@ func (c *Client) VideoPreferencesUpdateWithBody(ctx context.Context, kind string
 
 func (c *Client) VideoPreferencesUpdate(ctx context.Context, kind string, body VideoPreferencesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewVideoPreferencesUpdateRequest(c.Server, kind, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPresentersIndex(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPresentersIndexRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPresentersStoreWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPresentersStoreRequestWithBody(c.Server, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPresentersStore(ctx context.Context, body VideoPresentersStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPresentersStoreRequest(c.Server, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPresentersDestroy(ctx context.Context, presenter string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPresentersDestroyRequest(c.Server, presenter)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPresentersUpdateWithBody(ctx context.Context, presenter string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPresentersUpdateRequestWithBody(c.Server, presenter, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPresentersUpdate(ctx context.Context, presenter string, body VideoPresentersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPresentersUpdateRequest(c.Server, presenter, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) VideoPresentersPicturesShow(ctx context.Context, presenter string, picture int64, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewVideoPresentersPicturesShowRequest(c.Server, presenter, picture)
 	if err != nil {
 		return nil, err
 	}
@@ -76507,6 +76742,195 @@ func NewVideoPreferencesUpdateRequestWithBody(server string, kind string, conten
 	return req, nil
 }
 
+// NewVideoPresentersIndexRequest generates requests for VideoPresentersIndex
+func NewVideoPresentersIndexRequest(server string) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-presenters")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewVideoPresentersStoreRequest calls the generic VideoPresentersStore builder with application/json body
+func NewVideoPresentersStoreRequest(server string, body VideoPresentersStoreJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewVideoPresentersStoreRequestWithBody(server, "application/json", bodyReader)
+}
+
+// NewVideoPresentersStoreRequestWithBody generates requests for VideoPresentersStore with any type of body
+func NewVideoPresentersStoreRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-presenters")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewVideoPresentersDestroyRequest generates requests for VideoPresentersDestroy
+func NewVideoPresentersDestroyRequest(server string, presenter string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "presenter", runtime.ParamLocationPath, presenter)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-presenters/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewVideoPresentersUpdateRequest calls the generic VideoPresentersUpdate builder with application/json body
+func NewVideoPresentersUpdateRequest(server string, presenter string, body VideoPresentersUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewVideoPresentersUpdateRequestWithBody(server, presenter, "application/json", bodyReader)
+}
+
+// NewVideoPresentersUpdateRequestWithBody generates requests for VideoPresentersUpdate with any type of body
+func NewVideoPresentersUpdateRequestWithBody(server string, presenter string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "presenter", runtime.ParamLocationPath, presenter)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-presenters/%s", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewVideoPresentersPicturesShowRequest generates requests for VideoPresentersPicturesShow
+func NewVideoPresentersPicturesShowRequest(server string, presenter string, picture int64) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "presenter", runtime.ParamLocationPath, presenter)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "picture", runtime.ParamLocationPath, picture)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/video-presenters/%s/pictures/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewVideoSettingsShowRequest generates requests for VideoSettingsShow
 func NewVideoSettingsShowRequest(server string) (*http.Request, error) {
 	var err error
@@ -81669,6 +82093,25 @@ type ClientWithResponsesInterface interface {
 	VideoPreferencesUpdateWithBodyWithResponse(ctx context.Context, kind string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoPreferencesUpdateResponse, error)
 
 	VideoPreferencesUpdateWithResponse(ctx context.Context, kind string, body VideoPreferencesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*VideoPreferencesUpdateResponse, error)
+
+	// VideoPresentersIndexWithResponse request
+	VideoPresentersIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VideoPresentersIndexResponse, error)
+
+	// VideoPresentersStoreWithBodyWithResponse request with any body
+	VideoPresentersStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoPresentersStoreResponse, error)
+
+	VideoPresentersStoreWithResponse(ctx context.Context, body VideoPresentersStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*VideoPresentersStoreResponse, error)
+
+	// VideoPresentersDestroyWithResponse request
+	VideoPresentersDestroyWithResponse(ctx context.Context, presenter string, reqEditors ...RequestEditorFn) (*VideoPresentersDestroyResponse, error)
+
+	// VideoPresentersUpdateWithBodyWithResponse request with any body
+	VideoPresentersUpdateWithBodyWithResponse(ctx context.Context, presenter string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoPresentersUpdateResponse, error)
+
+	VideoPresentersUpdateWithResponse(ctx context.Context, presenter string, body VideoPresentersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*VideoPresentersUpdateResponse, error)
+
+	// VideoPresentersPicturesShowWithResponse request
+	VideoPresentersPicturesShowWithResponse(ctx context.Context, presenter string, picture int64, reqEditors ...RequestEditorFn) (*VideoPresentersPicturesShowResponse, error)
 
 	// VideoSettingsShowWithResponse request
 	VideoSettingsShowWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VideoSettingsShowResponse, error)
@@ -98242,6 +98685,120 @@ func (r VideoPreferencesUpdateResponse) StatusCode() int {
 	return 0
 }
 
+type VideoPresentersIndexResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *CollectionVideoPresenter
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoPresentersIndexResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoPresentersIndexResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoPresentersStoreResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *ResourceVideoPresenter
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoPresentersStoreResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoPresentersStoreResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoPresentersDestroyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoPresentersDestroyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoPresentersDestroyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoPresentersUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *ResourceVideoPresenter
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoPresentersUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoPresentersUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type VideoPresentersPicturesShowResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *string
+	JSONDefault  *ResponseError
+}
+
+// Status returns HTTPResponse.Status
+func (r VideoPresentersPicturesShowResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r VideoPresentersPicturesShowResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type VideoSettingsShowResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -108141,6 +108698,67 @@ func (c *ClientWithResponses) VideoPreferencesUpdateWithResponse(ctx context.Con
 		return nil, err
 	}
 	return ParseVideoPreferencesUpdateResponse(rsp)
+}
+
+// VideoPresentersIndexWithResponse request returning *VideoPresentersIndexResponse
+func (c *ClientWithResponses) VideoPresentersIndexWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*VideoPresentersIndexResponse, error) {
+	rsp, err := c.VideoPresentersIndex(ctx, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPresentersIndexResponse(rsp)
+}
+
+// VideoPresentersStoreWithBodyWithResponse request with arbitrary body returning *VideoPresentersStoreResponse
+func (c *ClientWithResponses) VideoPresentersStoreWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoPresentersStoreResponse, error) {
+	rsp, err := c.VideoPresentersStoreWithBody(ctx, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPresentersStoreResponse(rsp)
+}
+
+func (c *ClientWithResponses) VideoPresentersStoreWithResponse(ctx context.Context, body VideoPresentersStoreJSONRequestBody, reqEditors ...RequestEditorFn) (*VideoPresentersStoreResponse, error) {
+	rsp, err := c.VideoPresentersStore(ctx, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPresentersStoreResponse(rsp)
+}
+
+// VideoPresentersDestroyWithResponse request returning *VideoPresentersDestroyResponse
+func (c *ClientWithResponses) VideoPresentersDestroyWithResponse(ctx context.Context, presenter string, reqEditors ...RequestEditorFn) (*VideoPresentersDestroyResponse, error) {
+	rsp, err := c.VideoPresentersDestroy(ctx, presenter, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPresentersDestroyResponse(rsp)
+}
+
+// VideoPresentersUpdateWithBodyWithResponse request with arbitrary body returning *VideoPresentersUpdateResponse
+func (c *ClientWithResponses) VideoPresentersUpdateWithBodyWithResponse(ctx context.Context, presenter string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*VideoPresentersUpdateResponse, error) {
+	rsp, err := c.VideoPresentersUpdateWithBody(ctx, presenter, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPresentersUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) VideoPresentersUpdateWithResponse(ctx context.Context, presenter string, body VideoPresentersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*VideoPresentersUpdateResponse, error) {
+	rsp, err := c.VideoPresentersUpdate(ctx, presenter, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPresentersUpdateResponse(rsp)
+}
+
+// VideoPresentersPicturesShowWithResponse request returning *VideoPresentersPicturesShowResponse
+func (c *ClientWithResponses) VideoPresentersPicturesShowWithResponse(ctx context.Context, presenter string, picture int64, reqEditors ...RequestEditorFn) (*VideoPresentersPicturesShowResponse, error) {
+	rsp, err := c.VideoPresentersPicturesShow(ctx, presenter, picture, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseVideoPresentersPicturesShowResponse(rsp)
 }
 
 // VideoSettingsShowWithResponse request returning *VideoSettingsShowResponse
@@ -131781,6 +132399,164 @@ func ParseVideoPreferencesUpdateResponse(rsp *http.Response) (*VideoPreferencesU
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest ResourceVideoPreference
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoPresentersIndexResponse parses an HTTP response from a VideoPresentersIndexWithResponse call
+func ParseVideoPresentersIndexResponse(rsp *http.Response) (*VideoPresentersIndexResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoPresentersIndexResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CollectionVideoPresenter
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoPresentersStoreResponse parses an HTTP response from a VideoPresentersStoreWithResponse call
+func ParseVideoPresentersStoreResponse(rsp *http.Response) (*VideoPresentersStoreResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoPresentersStoreResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest ResourceVideoPresenter
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoPresentersDestroyResponse parses an HTTP response from a VideoPresentersDestroyWithResponse call
+func ParseVideoPresentersDestroyResponse(rsp *http.Response) (*VideoPresentersDestroyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoPresentersDestroyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoPresentersUpdateResponse parses an HTTP response from a VideoPresentersUpdateWithResponse call
+func ParseVideoPresentersUpdateResponse(rsp *http.Response) (*VideoPresentersUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoPresentersUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ResourceVideoPresenter
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && true:
+		var dest ResponseError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSONDefault = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseVideoPresentersPicturesShowResponse parses an HTTP response from a VideoPresentersPicturesShowWithResponse call
+func ParseVideoPresentersPicturesShowResponse(rsp *http.Response) (*VideoPresentersPicturesShowResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &VideoPresentersPicturesShowResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest string
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
