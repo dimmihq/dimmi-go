@@ -4075,7 +4075,7 @@ type BillingAccount struct {
 	// Object The kind of record this is, the same for every record of its kind, such as article.
 	Object string `json:"object"`
 
-	// PriceBook The price book the workspace is billed on, such as 2027-01. It stays the same when prices change.
+	// PriceBook The price book the workspace is billed on, such as 2027-02. It stays the same when prices change.
 	PriceBook string `json:"price_book"`
 
 	// Status Where billing stands: free, card_on_file, past_due or suspended.
@@ -4204,13 +4204,13 @@ type BillingLine struct {
 	// Description What the line is for, such as AI conversations, 101–500.
 	Description string `json:"description"`
 
-	// Kind What the line counts: conversations_ai, conversations_human, free_conversations, credits, free_credits, videos, presenter_videos, email, voice_calls or carried.
+	// Kind What the line counts: plan, conversations_ai, conversations_human, free_conversations, included_conversations, credits, free_credits, videos, included_videos, email, voice_calls or carried.
 	Kind string `json:"kind"`
 
 	// Quantity How many units the line prices.
 	Quantity int64 `json:"quantity"`
 
-	// Rate The price of one unit, written for a reader, such as $0.15 or ₦100.
+	// Rate The price of one unit, written for a reader, such as $0.15 or ₦100, or included.
 	Rate string `json:"rate"`
 }
 
@@ -4254,6 +4254,21 @@ type BillingUsage struct {
 	// FreeConversationsUsed How many of the free conversations are used, since the workspace began.
 	FreeConversationsUsed int64 `json:"free_conversations_used"`
 
+	// FreeEnded Whether the free start ended.
+	FreeEnded bool `json:"free_ended"`
+
+	// FreeEndsAt When the free start ends at the latest, or when it did, as a UTC time. It ends sooner once the free conversations are used up.
+	FreeEndsAt time.Time `json:"free_ends_at"`
+
+	// IncludedConversations How many conversations the monthly plan includes.
+	IncludedConversations int64 `json:"included_conversations"`
+
+	// IncludedConversationsUsed How many of the plan's conversations this month used.
+	IncludedConversationsUsed int64 `json:"included_conversations_used"`
+
+	// IncludedVideos How many of this month's videos cost nothing: the plan's, or what was left of the free start's when the month began.
+	IncludedVideos int64 `json:"included_videos"`
+
 	// Lines The bill so far, line by line.
 	Lines *[]BillingLine `json:"lines"`
 
@@ -4265,6 +4280,15 @@ type BillingUsage struct {
 
 	// PeriodStart When the month began, as a UTC time.
 	PeriodStart time.Time `json:"period_start"`
+
+	// PlanAmountMinor The monthly plan's fee, in the currency's minor unit. It is charged for the month ahead, so total_minor leaves it out.
+	PlanAmountMinor int64 `json:"plan_amount_minor"`
+
+	// PlanBilledUntil Until when the plan is charged, as a UTC time. Null before it starts.
+	PlanBilledUntil *time.Time `json:"plan_billed_until"`
+
+	// PlanStartedAt When the plan started, as a UTC time. Null before it starts.
+	PlanStartedAt *time.Time `json:"plan_started_at"`
 
 	// PriceBook The price book the bill is rated on.
 	PriceBook string `json:"price_book"`
@@ -4287,11 +4311,14 @@ type BillingUsageCounts struct {
 	// Emails Broadcast and series emails sent.
 	Emails int64 `json:"emails"`
 
-	// ExtraAiUnits Further units from long AI threads: one for every 10 AI replies.
+	// ExtraAiUnits Further units from long AI threads: one for every 10 AI replies or 10 US cents of AI use, whichever adds up to more.
 	ExtraAiUnits int64 `json:"extra_ai_units"`
 
 	// HumanConversations Conversations only the team replied in.
 	HumanConversations int64 `json:"human_conversations"`
+
+	// Videos Tutorial videos made, each new recording of one too.
+	Videos int64 `json:"videos"`
 }
 
 // Branding defines model for Branding.
@@ -24005,7 +24032,7 @@ type VideoSettingsOutputBody struct {
 	Data    VideoSettings `json:"data"`
 	Options VideoOptions  `json:"options"`
 
-	// PresenterVideoFeeUsd The flat price of a video with a presenter in US dollars, on top of what its models cost; 0 on a self-hosted server.
+	// PresenterVideoFeeUsd Always 0: a video with a presenter has no price of its own. It stays for existing API clients.
 	PresenterVideoFeeUsd float64 `json:"presenter_video_fee_usd"`
 
 	// PresentersAvailable Whether this server can put a presenter on camera.
