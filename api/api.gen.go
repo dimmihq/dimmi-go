@@ -2963,7 +2963,7 @@ type AiRun struct {
 	// Flags Things that stepped in during the run, such as link_removed, reply_regenerated, reply_withheld, implied_handoff or enforced_handoff. Empty when nothing did.
 	Flags *[]string `json:"flags"`
 
-	// HandoffReason Why the agent handed the conversation to the team, such as customer_requested, unknown, max_replies, frustration, spend_cap or provider_error. Null when it did not hand off.
+	// HandoffReason Why the agent handed the conversation to the team, such as customer_requested, unknown, max_replies, frustration, spend_cap, billing_paused or provider_error. Null when it did not hand off.
 	HandoffReason *string `json:"handoff_reason"`
 
 	// Id The id of this record. Send it wherever an endpoint asks for this record; never use its name or title in its place.
@@ -4048,6 +4048,9 @@ type BillingAccount struct {
 	// Address The postal address invoices print, as lines of text. Empty prints none.
 	Address string `json:"address"`
 
+	// AiPausedAt When the AI agent stopped because the free conversations ran out without a saved card, as a UTC time. Null while it may answer.
+	AiPausedAt *time.Time `json:"ai_paused_at"`
+
 	// BillingEmail Where receipts and invoices go. Null sends them to the teammate who saved the card.
 	BillingEmail *string `json:"billing_email"`
 
@@ -4072,7 +4075,7 @@ type BillingAccount struct {
 	// Object The kind of record this is, the same for every record of its kind, such as article.
 	Object string `json:"object"`
 
-	// PriceBook The price book the workspace is billed on, such as 2026-12. It stays the same when prices change.
+	// PriceBook The price book the workspace is billed on, such as 2027-01. It stays the same when prices change.
 	PriceBook string `json:"price_book"`
 
 	// Status Where billing stands: free, card_on_file, past_due or suspended.
@@ -4201,7 +4204,7 @@ type BillingLine struct {
 	// Description What the line is for, such as AI conversations, 101–500.
 	Description string `json:"description"`
 
-	// Kind What the line counts: conversations_ai, conversations_human, free_conversations, credits, free_credits, videos, email, voice_calls or carried.
+	// Kind What the line counts: conversations_ai, conversations_human, free_conversations, credits, free_credits, videos, presenter_videos, email, voice_calls or carried.
 	Kind string `json:"kind"`
 
 	// Quantity How many units the line prices.
@@ -4242,8 +4245,14 @@ type BillingUsage struct {
 	// Currency The currency the bill is in: USD or NGN.
 	Currency string `json:"currency"`
 
-	// FreeConversations How many conversations the workspace's price book gives free each month.
+	// FreeConversations How many conversations the workspace's price book gives free.
 	FreeConversations int64 `json:"free_conversations"`
+
+	// FreeConversationsOnce Always true: the free conversations are given once per workspace and don't come back.
+	FreeConversationsOnce bool `json:"free_conversations_once"`
+
+	// FreeConversationsUsed How many of the free conversations are used, since the workspace began.
+	FreeConversationsUsed int64 `json:"free_conversations_used"`
 
 	// Lines The bill so far, line by line.
 	Lines *[]BillingLine `json:"lines"`
@@ -23622,6 +23631,9 @@ type UpdateVideoSettingsRequestBody struct {
 	// PresenterStyle How the presenter appears: desk, panel, beside, front, corner or opening.
 	PresenterStyle *string `json:"presenter_style,omitempty"`
 
+	// PresentersEnabled Turns presenters on or off. On needs a checked OpenRouter or Meta key.
+	PresentersEnabled *bool `json:"presenters_enabled,omitempty"`
+
 	// Pronunciations Every word of the workspace's own and how it is said, at most 100. Replaces the list.
 	Pronunciations *[]VideoPronunciationInput `json:"pronunciations,omitempty"`
 
@@ -23993,8 +24005,17 @@ type VideoSettingsOutputBody struct {
 	Data    VideoSettings `json:"data"`
 	Options VideoOptions  `json:"options"`
 
+	// PresenterVideoFeeUsd The flat price of a video with a presenter in US dollars, on top of what its models cost; 0 on a self-hosted server.
+	PresenterVideoFeeUsd float64 `json:"presenter_video_fee_usd"`
+
 	// PresentersAvailable Whether this server can put a presenter on camera.
 	PresentersAvailable bool `json:"presenters_available"`
+
+	// PresentersEnabled Whether presenters are turned on for the workspace.
+	PresentersEnabled bool `json:"presenters_enabled"`
+
+	// PresentersKeyReady Whether there is a key that makes clips of a presenter and passed its check.
+	PresentersKeyReady bool `json:"presenters_key_ready"`
 
 	// VideosAvailable Whether this server has a recorder and a voice to make videos with.
 	VideosAvailable bool `json:"videos_available"`
@@ -26910,7 +26931,7 @@ type SearchIndexParams struct {
 	// Q Words, "a phrase", -word to leave out, a #number or an id.
 	Q *string `form:"q,omitempty" json:"q,omitempty"`
 
-	// Limit How many results of each kind to return.
+	// Limit How many results of each kind to return: 5 by default, 100 at most.
 	Limit *string `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
